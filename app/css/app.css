@@ -118,7 +118,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;g
 /* Ayuda */
 .interr{border:0;padding:0;background:none;cursor:pointer}.tira .ajus:hover{color:#fff;filter:none}
 .como{display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:600;text-underline-offset:4px}
-.guia section{margin-top:44px}.guia p{max-width:68ch}.guia .cab{max-width:760px}.guia .cab p{font-size:18px}
+.guia section{margin-top:44px}.guia .papeles{margin-top:18px}.papeles p{margin-top:10px}.guia p{max-width:68ch}.guia .cab{max-width:760px}.guia .cab p{font-size:18px}
 .empieza{list-style:none;counter-reset:p;padding:0;margin:0;display:grid;gap:26px 40px}.empieza li{counter-increment:p;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-content:start}.empieza li>*{grid-column:2;margin:0 0 8px}.empieza li::before{content:counter(p);grid-row:1/span 4;font-size:34px;line-height:1;font-weight:700;color:var(--yo)}.empieza h3{font-size:18px;padding-top:5px}.empieza .boton,.empieza button{justify-self:start;margin-top:4px}
 @media(min-width:860px){.empieza{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .muestra{display:grid;gap:20px 48px;align-items:center}.muestra .ejemplo{max-width:360px}.muestra p{font-size:17px}.muestra .cla{font-size:15px}@media(min-width:760px){.muestra{grid-template-columns:minmax(0,360px) minmax(0,1fr)}}

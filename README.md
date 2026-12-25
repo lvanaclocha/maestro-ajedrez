@@ -60,6 +60,12 @@ La primera vez Windows puede avisar de que no reconoce el programa, porque no es
 
 Para llevar allí lo que tengas en la web, guarda una copia en Ajustes y recupérala en el programa.
 
+## Quién encuentra los errores y qué hace la IA
+
+**Los patrones no los busca una IA.** Stockfish mide cuánto baja tu probabilidad de ganar con cada jugada. Si es un error, unas reglas buscan la causa en el tablero (una pieza sin defensa, una amenaza no vista, un mate, un tenedor…) y apuntan la fase, la apertura, el reloj y si ibas ganando. Después la app los cuenta y los ordena por lo que te cuestan. Las cifras salen de contar, no de una opinión.
+
+**La IA sirve para conversar**: preguntar con tus palabras, repreguntar y entender las ideas, sobre todo cuando una jugada es mala sin perder material y una regla no puede contarte bien por qué. No decide qué jugada es buena: consulta a Stockfish y tus estadísticas, y la app comprueba con el motor las jugadas que cita.
+
 ## La IA es opcional
 
 Sin IA, la app contesta con frases preparadas a partir del motor y de tus datos. Para conversar libremente hay varios caminos:

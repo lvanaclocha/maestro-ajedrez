@@ -6,7 +6,7 @@ let mal = 0; const bien = (t, ok, extra = '') => { console.log(ok ? '  bien ' : 
 (async () => {
   const [w = 1280, h = 860] = process.argv.slice(2).map(Number), p = await abre({ w, h }), cabe = () => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
   await p.click('.como'); await p.waitForSelector('.guia'); bien('la portada lleva a la guía', (await p.txt('h1'))[0] === 'Cómo funciona');
-  bien('sin partidas hay un ejemplo', (await p.txt('.muestra')).join().includes('Légal')); bien('la guía cabe de ancho', await cabe());
+  bien('sin partidas hay un ejemplo', (await p.txt('.muestra')).join().includes('Légal')); bien('la guía cabe de ancho', await cabe()); bien('explica quién encuentra los errores y qué hace la IA', /no interviene ninguna IA[\s\S]*conversa contigo/.test((await p.txt('.papeles')).join()));
   bien('las secciones, abiertas solo si hay sitio', await p.evaluate(a => [...document.querySelectorAll('.secc')].length === 6 && [...document.querySelectorAll('.secc')].every(d => d.open === a), w >= 760));
   await p.evaluate(() => document.querySelectorAll('.guia details').forEach(d => { d.open = true; })); bien('y con todo abierto también cabe', await cabe());
   bien('los enlaces llevan a pantallas que existen', await p.evaluate(() => [...document.querySelectorAll('.secc a')].map(a => a.hash).join() === [...document.querySelectorAll('.barra-nav a')].map(a => a.hash).join()));

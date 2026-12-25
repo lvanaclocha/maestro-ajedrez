@@ -42,5 +42,14 @@ export const PASOS = [
   'Stockfish, uno de los motores más fuertes del mundo, las mira en tu aparato, de la más reciente a la más antigua. Tarda unos segundos por partida y solo avanza con la app abierta, pero con las primeras ya puedes empezar.',
   'En Hoy verás qué error se repite más. Pregunta por qué te pasa, practica esas posiciones y vuelve después de jugar para ver si baja.',
 ];
+// Quién hace qué: el motor y las reglas encuentran los errores; la IA solo conversa.
+export const PAPELES = [
+  ['El motor y unas reglas los encuentran', [
+    'Stockfish mira cada jugada tuya y mide cuánto baja tu probabilidad de ganar. Si es un error, unas reglas buscan la causa en el tablero: una pieza sin defensa, una amenaza que no viste, un mate, un tenedor… También apuntan la fase de la partida, la apertura, tu reloj y si ibas ganando.',
+    'Después la app los cuenta, los agrupa y los ordena por lo que te cuestan. Aquí no interviene ninguna IA: las cifras salen de contar, no de una opinión, y no gastan nada.']],
+  ['La IA conversa contigo', [
+    'Le preguntas con tus palabras, repreguntas y te explica las ideas. Se nota sobre todo cuando una jugada empeora la posición sin perder material: el motor sabe que es mala, pero una regla no puede contarte bien por qué.',
+    'No decide ella qué jugada es buena: consulta a Stockfish y tus estadísticas. ' + (web ? 'Conectar una es opcional. Sin ella, el entrenador contesta con frases preparadas y todo lo demás funciona igual.' : 'Aquí usa tu cuenta de Claude, sin conectar nada.')]],
+];
 // Lo que se le cuenta a la IA para que sepa explicar la app.
-export const resumenApp = () => `${QUE_ES} Secciones: ${SECCIONES.map(s => `${s.t}: ${s.que} ${s.haz.map(([a, b]) => `${a}: ${b}`).join(' ')}`).join(' | ')} | Ajustes (icono de arriba a la derecha): cuentas, nivel de los comentarios, la IA y las copias de los datos. | La ayuda completa se abre con el «?» de arriba.`;
+export const resumenApp = () => `${QUE_ES} Secciones: ${SECCIONES.map(s => `${s.t}: ${s.que} ${s.haz.map(([a, b]) => `${a}: ${b}`).join(' ')}`).join(' | ')} | Cómo se encuentran los errores: ${PAPELES.map(([t, l]) => `${t}. ${l.join(' ')}`).join(' ')} | Ajustes (icono de arriba a la derecha): cuentas, nivel de los comentarios, la IA y las copias de los datos. | La ayuda completa se abre con el «?» de arriba.`;
