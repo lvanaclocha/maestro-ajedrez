@@ -13,7 +13,7 @@ export function citas(texto, vistas, principal) {
     const js = [...m[0].matchAll(UNA)], n0 = js[0][1]?.match(/(\d+)\s?(\.{1,3}|…)/), ply = n0 ? (+n0[1] - 1) * 2 + (n0[2] === '.' ? 0 : 1) : null, suelta = !n0 && js.length === 1 && /^[a-h][1-8]$/.test(js[0][2]);
     let mejor = null; for (const [fen, p] of bases) { if (ply != null && p !== ply) continue; const g = cargar(fen), u = []; let ok = 0; for (const x of js) { const q = g && intenta(g, x[2]); if (!q) break; u.push({ uci: q.lan, antes: q.before, despues: q.after }); if (vistas.ok.has(epd(q.before) + '|' + q.lan)) ok++; } if (u.length && (!mejor || u.length > mejor.u.length || (u.length === mejor.u.length && ok > mejor.ok))) mejor = { fen, u, ok }; if (mejor?.ok === js.length) break; }
     if (suelta) continue; // «defiende e4» habla de la casilla, no de la jugada: esas llevan número
-    let i = m.index; const partes = js.map((x, k) => { const ini = m.index + x.index, r = { ini, fin: ini + x[0].length, texto: x[0], k, legal: !!mejor && k < mejor.u.length, ok: !!mejor && k < mejor.u.length && vistas.ok.has(epd(mejor.u[k].antes) + '|' + mejor.u[k].uci) }; i = r.fin; return r; });
+    const partes = js.map((x, k) => { const ini = m.index + x.index; return { ini, fin: ini + x[0].length, texto: x[0], k, legal: !!mejor && k < mejor.u.length, ok: !!mejor && k < mejor.u.length && vistas.ok.has(epd(mejor.u[k].antes) + '|' + mejor.u[k].uci) }; });
     out.push({ fen: mejor?.fen, u: mejor?.u ?? [], partes });
   }
   return out;

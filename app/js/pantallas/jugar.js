@@ -2,7 +2,7 @@ import { h, cambia, boton, grupo, elige, reloj, num, avisa, icono, ventana, reca
 import { E, nombres, guardaPerfil, deVerdad } from '../estado.js';
 import { Tablero } from '../tablero.js';
 import { cargar } from '../nucleo/tablero.js';
-import { san, linea } from '../nucleo/texto.js';
+import { linea } from '../nucleo/texto.js';
 import { juzgarJugada } from '../nucleo/partida.js';
 import { NIVELES, jugadaDelNivel, mira } from '../motor.js';
 import { analizaYa } from '../cola.js';

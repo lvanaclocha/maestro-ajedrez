@@ -9,22 +9,30 @@ Es gratis, no pide registro y no tiene servidor propio: el análisis se hace en 
 ## Empezar
 
 1. Abre la dirección y elige de dónde vienen tus partidas: **Lichess**, **Chess.com** o un **fichero PGN** de cualquier otro sitio. No hace falta contraseña, porque solo se leen partidas públicas.
-2. Espera unos segundos por partida mientras Stockfish las revisa. Puedes ir mirando las primeras.
+2. Por defecto se trae **todo tu historial**. Entran al momento con su resultado, relojes y apertura, y Stockfish las va analizando de la más reciente a la más antigua mientras tengas la app abierta: unos segundos por partida. Puedes usarla desde el principio, y si la cierras sigue donde iba.
 3. Para instalarla: en iPhone y iPad, *Compartir → Añadir a pantalla de inicio* desde Safari; en Android y Windows, *Instalar aplicación* desde el menú de Chrome o Edge.
 
 ## Qué hace
 
 - **Hoy:** el error que más se repite en tus últimas partidas, comparado con las anteriores, y tus metas.
-- **Partidas:** trae la última, un paquete o solo las nuevas. Puedes tener cuenta en los dos sitios a la vez.
-- **Partida:** curva, relojes, tus errores del más caro al más barato, el castigo, la jugada buena y una charla sobre la posición que tienes delante.
-- **Patrones:** errores por familia, seis capacidades frente a tus rivales, reloj y aperturas donde repites una jugada floja.
+- **Partidas:** todo el historial, la última, las últimas que quieras o solo las nuevas. Puedes tener cuenta en los dos sitios a la vez.
+- **Partida:** curva, relojes, tus errores del más caro al más barato, el castigo y la jugada buena.
+- **Patrones:** errores por familia y qué tienen en común, tu evolución, seis capacidades frente a tus rivales, reloj y aperturas donde repites una jugada floja.
 - **Entrenar:** repite tus errores con repaso espaciado, «¿Segura o no?», tus aperturas y rematar ventajas.
 - **Jugar:** diez niveles, reloj, pistas y aviso cuando te equivocas. Al acabar, se analiza.
-- **Hablar:** preguntas sobre tus partidas y tu progreso.
+- **Analizar:** el tablero siempre a la vista y, al lado, la conversación: por qué es mala una jugada, qué plan había, qué errores repites. Las jugadas que cita la respuesta se tocan y se ven en el tablero.
+
+Los comentarios se escriben para tu nivel, que sale de tu ELO. En Ajustes se puede cambiar.
 
 ## La IA es opcional
 
-Sin IA, la app contesta con frases preparadas a partir del motor y de tus datos. Para conversar libremente, cada persona puede poner en Ajustes su propia clave de la API de Claude, que se paga aparte. La clave se guarda solo en ese aparato y se envía únicamente a Anthropic, igual que las preguntas y los datos de las partidas necesarios para contestarlas.
+Sin IA, la app contesta con frases preparadas a partir del motor y de tus datos. Para conversar libremente hay tres caminos:
+
+- **Tu suscripción de ChatGPT, Claude o Gemini.** Una web de terceros no puede conectarse a ella: Anthropic [no lo permite](https://code.claude.com/docs/en/legal-and-compliance), OpenAI [lo limita](https://developers.openai.com/siwc/token-sharing-open-source) a programas que se ejecutan en tu ordenador y Google no ofrece una vía. Lo que sí hace «Usar mi suscripción» es preparar la pregunta con la posición, el análisis de Stockfish y tus patrones: la copias, la pegas en tu chat y traes la respuesta, que se ve en el tablero y se comprueba con el motor.
+- **OpenRouter, con un botón.** Hay modelos gratis con un tope diario y, con saldo, Claude, GPT y Gemini.
+- **Una clave** de la API de Claude, OpenAI, Gemini u OpenRouter. Se paga por uso, aparte de cualquier suscripción; Gemini tiene una parte gratis.
+
+La conexión se guarda solo en ese aparato, no entra en las copias y se envía únicamente al servicio elegido, igual que las preguntas y los datos de tus partidas necesarios para contestarlas.
 
 ## Privacidad
 
@@ -49,13 +57,13 @@ python3 -m http.server 8202 -d dist/web
 - `app/js/pantallas/`: una por sección. `app/js/visor.js` es el tablero con mandos.
 - `app/lib/`: bibliotecas. Solo se regeneran al actualizarlas, con `npm install` y `node construir.mjs`.
 - `web/`: lo que solo necesita la versión instalable.
-- `pruebas/`: recorridos en un navegador real, con Playwright. Usan partidas históricas y respuestas imitadas de los sitios.
+- `pruebas/`: recorridos en un navegador real, con Playwright. Usan partidas históricas y respuestas imitadas de los sitios y de las IA, así que no gastan nada.
 - `publicar.mjs`: sube `dist/web` a la rama `gh-pages`.
 
-`node armar.mjs USUARIO` prepara además `dist/claude`, una página privada para Claude con partidas ya analizadas. Esas partidas salen de `bajar.mjs`, `evaluar.mjs` y `semilla.mjs`, se guardan en `datos/` y no entran en el repositorio.
+`node armar.mjs USUARIO` prepara además `dist/claude`, una página privada para Claude con partidas ya analizadas. Esas partidas salen de `bajar.mjs`, `historial.mjs` (las analiza con Stockfish nativo) y `libro.mjs` (comprueba las aperturas que repites). Se guardan en `datos/` y no entran en el repositorio.
 
 Un error cuenta cuando una jugada pierde 10 puntos o más de probabilidad de ganar; grave, 20 o más.
 
 ## Licencia
 
-[GPL 3 o posterior](LICENSE), porque usa Stockfish.js y chess-tactics. Las licencias de todas las bibliotecas están en [`app/lib/LICENCIAS.txt`](app/lib/LICENCIAS.txt). No está afiliada a Lichess, Chess.com ni Anthropic.
+[GPL 3 o posterior](LICENSE), porque usa Stockfish.js y chess-tactics. Las licencias de todas las bibliotecas están en [`app/lib/LICENCIAS.txt`](app/lib/LICENCIAS.txt). No está afiliada a Lichess, Chess.com, Anthropic, OpenAI, Google ni OpenRouter.

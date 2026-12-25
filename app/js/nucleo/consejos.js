@@ -1,14 +1,31 @@
-// Nombre, explicación y consejo de cada patrón. Es el catálogo que usará también la app.
-export const FAMILIAS = [
-  { id: 'piezas', causas: ['pieza a casilla atacada', 'pieza desprotegida', 'amenaza no vista'], titulo: 'Dejas piezas donde te las comen',
-    que: 'Mueves una pieza a una casilla que el rival controla, o quitas a otra su defensor. No son combinaciones profundas: se ven en una sola jugada.',
-    haz: 'Antes de soltar la pieza, mira solo la casilla de destino y pregúntate quién la ataca. Cuesta un segundo y es la comprobación que más puntos te devuelve.' },
-  { id: 'peones', causas: ['peón perdido'], titulo: 'Sueltas peones', que: 'Pierdes un peón sin compensación.', haz: 'Cuando el rival toque un peón, decide enseguida: defenderlo, avanzarlo o cambiarlo.' },
-  { id: 'rival', causas: ['combinación del rival', 'táctica del rival: tenedor', 'táctica del rival: clavada', 'táctica del rival: enfilada', 'táctica del rival: encerrada', 'mate permitido'], titulo: 'Te cazan con táctica',
-    que: 'Tu jugada permite un doble ataque, una clavada o una secuencia de capturas que acaba ganando material.', haz: 'Mira primero los jaques y las capturas del rival, sobre todo cuando tengas dos piezas sin defender.' },
-  { id: 'propias', causas: ['combinación no vista', 'pieza gratis no vista', 'mate no visto', 'táctica no vista: tenedor', 'táctica no vista: clavada', 'táctica no vista: enfilada', 'táctica no vista: encerrada'], titulo: 'Se te escapan regalos',
-    que: 'El rival falla y tú sigues con tu plan en vez de castigarlo.', haz: 'Si la jugada del rival te sorprende, mira tus capturas y tus jaques antes de seguir con tu idea.' },
-  { id: 'rey', causas: ['debilita su rey'], titulo: 'Abres tu propio rey', que: 'Avanzas peones delante de tu enroque sin necesidad.', haz: 'No toques los peones de tu enroque si no echas a una pieza o abres una columna a tu favor.' },
-  { id: 'plan', causas: ['plan equivocado', 'cambio desfavorable'], titulo: 'Jugadas que no ayudan', que: 'No pierdes material, pero la posición empeora de golpe: una pieza a un sitio pasivo o un cambio que favorece al rival.', haz: 'Mejora tu peor pieza en lugar de repetir movimientos con las que ya están bien.' },
-  { id: 'final', causas: ['final mal jugado'], titulo: 'Finales', que: 'Con pocas piezas, eliges mal entre avanzar peones y activar el rey.', haz: 'En el final, acerca primero el rey.' },
+// Nombre, explicación y consejo de cada familia de errores, escritos para tres niveles de juego.
+import { segun } from './nivel.js';
+const F = [
+  { id: 'piezas', causas: ['pieza a casilla atacada', 'pieza desprotegida', 'amenaza no vista'],
+    inicio: { titulo: 'Dejas piezas donde te las comen', que: 'Mueves una pieza a una casilla que el rival controla, o quitas a otra su defensor. No son combinaciones profundas: se ven en una sola jugada.', haz: 'Antes de soltar la pieza, mira solo la casilla de destino y pregúntate quién la ataca. Cuesta un segundo y es la comprobación que más puntos te devuelve.' },
+    club: { titulo: 'Piezas sin defensa', que: 'Una pieza queda en una casilla controlada, pierde su defensor o ya estaba atacada y tu jugada no lo resuelve.', haz: 'Cada jugada cambia dos cosas: lo que ataca la pieza que mueves y lo que deja de defender. Repasa la segunda antes de soltarla.' },
+    avanzado: { titulo: 'Piezas colgadas', que: 'El castigo es inmediato: la pieza va a una casilla controlada, se queda sin apoyo o ya estaba amenazada y tu jugada no lo atiende.', haz: 'A tu nivel no es desconocimiento, es soltar la jugada sin el último control. Cuando muevas un defensor o abras una línea, comprueba qué se queda sin apoyo justo antes de jugar.' } },
+  { id: 'peones', causas: ['peón perdido'],
+    inicio: { titulo: 'Sueltas peones', que: 'Pierdes un peón sin compensación.', haz: 'Cuando el rival toque un peón, decide enseguida: defenderlo, avanzarlo o cambiarlo.' },
+    avanzado: { titulo: 'Peones cedidos sin compensación', que: 'Entregas un peón sin iniciativa, actividad ni mejor estructura a cambio.', haz: 'Antes de soltarlo, nombra la compensación: tiempos, columna abierta, pareja de alfiles. Si no la encuentras, busca defenderlo con una pieza que además se active, o cambiarlo.' } },
+  { id: 'rival', causas: ['combinación del rival', 'táctica del rival: tenedor', 'táctica del rival: clavada', 'táctica del rival: enfilada', 'táctica del rival: encerrada', 'mate permitido'],
+    inicio: { titulo: 'Te cazan con táctica', que: 'Tu jugada permite un doble ataque, una clavada o una secuencia de capturas que acaba ganando material.', haz: 'Mira primero los jaques y las capturas del rival, sobre todo cuando tengas dos piezas sin defender.' },
+    club: { titulo: 'Táctica del rival que no ves', que: 'Tu jugada permite un doble, una clavada o una secuencia de capturas que acaba ganando material.', haz: 'Antes de decidir, busca la respuesta más forzada del rival: jaque, captura o amenaza. Dos piezas sin defender o un rey expuesto son la señal para mirar una jugada más.' },
+    avanzado: { titulo: 'Recursos tácticos del rival', que: 'Tu idea tiene sentido, pero permite un golpe: doble, clavada, descubierta, jugada intermedia o una secuencia forzada que gana material.', haz: 'Acaba el cálculo en la respuesta más forzada, no en la que esperas. Si en la variante quedan piezas sin apoyo o tu rey sin casillas, calcula una jugada más, y cuenta también las intermedias.' } },
+  { id: 'propias', causas: ['combinación no vista', 'pieza gratis no vista', 'mate no visto', 'táctica no vista: tenedor', 'táctica no vista: clavada', 'táctica no vista: enfilada', 'táctica no vista: encerrada'],
+    inicio: { titulo: 'Se te escapan regalos', que: 'El rival falla y tú sigues con tu plan en vez de castigarlo.', haz: 'Si la jugada del rival te sorprende, mira tus capturas y tus jaques antes de seguir con tu idea.' },
+    club: { titulo: 'Tácticas tuyas que no ves', que: 'Había una jugada que ganaba material y seguiste con tu plan.', haz: 'Después de cada jugada del rival, pregúntate qué ha dejado de defender. Si hay algo, mira tus jaques y capturas antes de seguir.' },
+    avanzado: { titulo: 'Golpes que dejas pasar', que: 'Tenías una continuación forzada que ganaba material o decidía, y seguiste con el plan.', haz: 'Entrena la señal, no el motivo: defensor único, pieza sobrecargada, rey sin casillas. Cuando el rival suelte un defensor o cambie la estructura, ahí es donde merece la pena gastar tiempo de cálculo.' } },
+  { id: 'rey', causas: ['debilita su rey'],
+    inicio: { titulo: 'Abres tu propio rey', que: 'Avanzas peones delante de tu enroque sin necesidad.', haz: 'No toques los peones de tu enroque si no echas a una pieza o abres una columna a tu favor.' },
+    avanzado: { titulo: 'Debilitas tu enroque', que: 'Mueves los peones que cubren a tu rey y dejas casillas o columnas que el rival aprovecha.', haz: 'Avanza ahí solo para echar una pieza que molesta, o con el centro cerrado. Antes, compara cuántas piezas puede traer el rival al ataque y cuántas tienes tú para defender.' } },
+  { id: 'plan', causas: ['plan equivocado', 'cambio desfavorable'],
+    inicio: { titulo: 'Jugadas que no ayudan', que: 'No pierdes material, pero la posición empeora de golpe: una pieza a un sitio pasivo o un cambio que favorece al rival.', haz: 'Mejora tu peor pieza en lugar de repetir movimientos con las que ya están bien.' },
+    club: { titulo: 'Planes que empeoran la posición', que: 'No pierdes material, pero la posición empeora de golpe: una pieza a un sitio pasivo o un cambio que favorece al rival.', haz: 'Antes de cambiar piezas, mira cuáles se quedan en el tablero y quién sale ganando. Si no hay nada urgente, mejora tu peor pieza.' },
+    avanzado: { titulo: 'Decisiones posicionales', que: 'Sin perder material, la valoración cae: un cambio que mejora al rival, una ruptura a destiempo o una pieza que deja la zona donde se juega.', haz: 'Antes de cambiar, compara las piezas y la estructura que quedan. Si no hay nada forzado, localiza la ruptura del rival y decide si la impides o te adelantas.' } },
+  { id: 'final', causas: ['final mal jugado'],
+    inicio: { titulo: 'Finales', que: 'Con pocas piezas, eliges mal entre avanzar peones y activar el rey.', haz: 'En el final, acerca primero el rey.' },
+    avanzado: { titulo: 'Técnica de finales', que: 'La valoración cae con pocas piezas en el tablero: rey o torre pasivos, peones que avanzan antes de tiempo o un cambio que lleva a un final peor.', haz: 'Calcula cada cambio hasta el final de peones que deja. En finales de torres, actividad antes que un peón.' } },
 ];
+// titulo, que y haz cambian solos con el nivel.
+export const FAMILIAS = F.map(({ id, causas, ...t }) => ({ id, causas, get titulo() { return segun(t).titulo; }, get que() { return segun(t).que; }, get haz() { return segun(t).haz; } }));

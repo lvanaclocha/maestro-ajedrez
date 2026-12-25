@@ -3,4 +3,4 @@ dist/
 # Datos personales: fuera del repositorio
 datos/
 informe.html
-app/semilla.json
+app/semilla.txt

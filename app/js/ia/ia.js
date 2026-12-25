@@ -1,14 +1,25 @@
-// Elige con quién se habla: la IA de Claude (dentro de Claude), la API con tu clave (versión instalable) o las respuestas sin IA.
+// Elige con quién se habla: la IA de Claude (dentro de Claude), la IA que conecte cada persona (versión web) o las respuestas sin IA.
 import { E, avisar } from '../estado.js';
-export const MODELOS = [['claude-opus-5-6', 'Opus: el que mejor explica (unos 5–8 céntimos de dólar por pregunta)'], ['claude-sonnet-5-6', 'Sonnet: equilibrado (la mitad)'], ['claude-haiku-5-5', 'Haiku: el más barato (menos de medio céntimo)']];
+// Con qué IA se puede hablar en la versión web. El precio por pregunta es aproximado: unos 25.000 tokens de entrada y 1.500 de salida.
+export const PROVEEDORES = {
+  claude: { nombre: 'Claude', casa: 'Anthropic', pre: 'sk-ant-', claves: 'https://platform.claude.com/settings/keys', modelos: [['claude-opus-5-6', 'Opus: el que mejor explica (5–8 céntimos de dólar por pregunta)'], ['claude-sonnet-5-6', 'Sonnet: equilibrado (la mitad)'], ['claude-haiku-5-5', 'Haiku: el más barato (menos de medio céntimo)']], nota: 'Si Opus o Sonnet rechazan una pregunta por error, la responde otro modelo de Claude. Con Opus, Anthropic guarda las preguntas 30 días.' },
+  openai: { nombre: 'ChatGPT', casa: 'OpenAI', pre: 'sk-', claves: 'https://platform.openai.com/api-keys', modelos: [['gpt-6.2-sol', 'GPT-6.2 Sol: equilibrado (3–6 céntimos de dólar por pregunta)'], ['gpt-6.3-astra', 'GPT-6.3 Astra: el más potente (cuatro veces más)'], ['gpt-6.1-terra', 'GPT-6.1 Terra: barato (1–2 céntimos)'], ['gpt-6-luna', 'GPT-6 Luna: el más barato (menos de medio céntimo)']], nota: 'La clave de OpenAI se paga aparte de ChatGPT Plus o Pro.' },
+  gemini: { nombre: 'Gemini', casa: 'Google', pre: '', claves: 'https://aistudio.google.com/apikey', modelos: [['gemini-flash-latest', 'Gemini Flash: rápido, y con uso gratis limitado']], nota: 'La clave es gratis con límite de uso. En ese plan gratuito, Google puede usar lo que envíes para mejorar sus productos.' },
+  openrouter: { nombre: 'OpenRouter', casa: 'OpenRouter', pre: 'sk-or-', claves: 'https://openrouter.ai/keys', modelos: null, nota: 'Con modelos gratis hay un tope de unas 50 preguntas al día. Si añades saldo puedes usar también Claude, GPT y Gemini.' },
+};
 export const IA = { modo: null }; let sample;
-const CLAVE = 'maestro-clave';
-export const clave = { lee: () => { try { return localStorage.getItem(CLAVE) ?? ''; } catch { return ''; } }, pon: v => { try { v ? localStorage.setItem(CLAVE, v) : localStorage.removeItem(CLAVE); } catch { /* sin almacenamiento */ } prepara(); } };
+// La conexión se guarda solo en este aparato y nunca va en las copias.
+const SITIO = 'maestro-ia', ANTIGUA = 'maestro-clave';
+export const conexion = {
+  lee() { try { const o = JSON.parse(localStorage.getItem(SITIO)); if (o?.clave && PROVEEDORES[o.prov]) return o; const v = localStorage.getItem(ANTIGUA); return v ? { prov: 'claude', clave: v, modelo: E.perfil.modelo } : null; } catch { return null; } },
+  pon(o) { try { localStorage.removeItem(ANTIGUA); o ? localStorage.setItem(SITIO, JSON.stringify(o)) : localStorage.removeItem(SITIO); } catch { /* sin almacenamiento */ } prepara(); },
+};
+export const modeloDe = c => c.modelo ?? PROVEEDORES[c.prov].modelos?.[0][0] ?? 'openrouter/free';
 export async function prepara() {
   if (E.casa === 'claude') { sample = await window.claude.use('sample').catch(() => null); const l = sample && await sample.limits().catch(() => null); IA.modo = sample ? 'claude' : null; IA.sinHerramientas = sample && l && !l.tools; }
-  else IA.modo = clave.lee() ? 'clave' : null; avisar('ia');
+  else IA.modo = conexion.lee() ? 'clave' : null; avisar('ia');
 }
-const DICHO = { not_granted: 'No has dado permiso para usar Claude en esta página. Recárgala si quieres que te lo vuelva a preguntar.', sampling_disabled: 'Claude no está disponible para tu cuenta en esta página.', rate_limited: 'Has llegado al límite de uso de Claude por ahora. Prueba dentro de un rato.', session_expired: 'Tu sesión de Claude ha caducado: vuelve a entrar y prueba otra vez.', refused: 'Claude no ha querido responder a esto. Prueba a preguntarlo de otra forma.', empty_completion: 'Claude no ha escrito nada. Prueba con una pregunta más corta.', prompt_too_large: 'La conversación se ha hecho demasiado larga. Empieza una nueva.' };
+const DICHO = { not_granted: 'No has dado permiso para usar Claude en esta página. Recárgala si quieres que te lo vuelva a preguntar.', sampling_disabled: 'Claude no está disponible para tu cuenta en esta página.', rate_limited: 'Has llegado al límite de uso por ahora. Prueba dentro de un rato.', session_expired: 'Tu sesión de Claude ha caducado: vuelve a entrar y prueba otra vez.', refused: 'La IA no ha querido responder a esto. Prueba a preguntarlo de otra forma.', empty_completion: 'La IA no ha escrito nada. Prueba con una pregunta más corta.', prompt_too_large: 'La conversación se ha hecho demasiado larga. Empieza una nueva.' };
 export class Fallo extends Error { constructor(codigo, texto) { super(DICHO[codigo] ?? 'La respuesta se ha cortado por un problema de conexión. Prueba otra vez.'); this.codigo = codigo; this.texto = texto; } }
 
 // turnos: [{role, content}] acabando en user. Devuelve { texto, cortado }.
@@ -17,5 +28,5 @@ export async function habla({ reglas, turnos, tools, alTexto, senal }) {
     try { const r = await sample([{ role: 'user', content: reglas }, ...turnos], { cache: false, signal: senal, onText: ({ text }) => alTexto(text), ...(!IA.sinHerramientas && { tools: tools.map(t => ({ ...t, execute: (i, c) => t.execute(i ?? {}, c) })) }) }); return { texto: r.text, cortado: r.truncated }; }
     catch (e) { if (e?.code === 'cancelled') throw new DOMException('Detenido', 'AbortError'); if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled'].includes(e?.code)) { IA.modo = null; avisar('ia'); } console.warn('claude', e?.code, e?.message); throw new Fallo(e?.code, e?.text); }
   }
-  return (await import('./api.js')).habla({ clave: clave.lee(), modelo: E.perfil.modelo ?? MODELOS[0][0], reglas, turnos, tools, alTexto, senal, Fallo });
+  const c = conexion.lee(), q = { ...c, modelo: modeloDe(c), reglas, turnos, tools, alTexto, senal, Fallo }; return (await import(c.prov === 'claude' ? './api.js' : './otras.js')).habla(q);
 }

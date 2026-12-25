@@ -38,7 +38,7 @@ export class Visor {
   pinta(animado = true) {
     const a = this.adorno?.(this) ?? {}, u = this.ultima; this.t.pon(this.fen, { ultima: u?.uci, animado, ...a }); this.t.mover(m => this.mueve(m));
     this.vuelve.hidden = !this.v || !this.js.length; const base = this.v ? pliesDe(this.v.base) : 0;
-    cambia(this.txt, this.v ? [h('b', 'Variante '), this.v.js.length ? this.v.js.map((j, i) => { const p = base + i; return h('button' + (i + 1 === this.v.k ? '.act' : ''), { type: 'button', onclick: () => this.ir(i + 1) }, `${p % 2 === 0 ? (p >> 1) + 1 + '.' : i === 0 ? (p >> 1) + 1 + '…' : ''}${san(j.san)}`); }) : 'desde aquí'] : u ? `${((this.n - 1) >> 1) + 1}${this.n % 2 ? '.' : '…'} ${san(u.san)}` : 'Posición inicial');
+    cambia(this.txt, this.v ? [h('b', 'Variante '), this.v.js.length ? this.v.js.map((j, i) => { const p = base + i; return h('button' + (i + 1 === this.v.k ? '.act' : ''), { type: 'button', onclick: () => this.ir(i + 1) }, `${p % 2 === 0 ? (p >> 1) + 1 + '.' : i === 0 ? (p >> 1) + 1 + '…' : ''}${san(j.san)}`); }) : 'desde aquí'] : u ? `${((this.n - 1) >> 1) + 1}${this.n % 2 ? '.' : '…'} ${san(u.san)}` : this.js.length || this.fen0.startsWith('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR') ? 'Posición inicial' : this.fen0.split(' ')[1] === 'w' ? 'Mueven blancas' : 'Mueven negras');
     if (this.conMotor) this.motor(); this.alCambiar?.(this);
   }
   barraA(blancas) { this.barra.firstChild.style.height = `${blancas ?? 50}%`; this.barra.classList.toggle('neg', !this.t.blancasAbajo); }
