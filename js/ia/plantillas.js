@@ -1,4 +1,5 @@
 // Respuestas sin IA: las mismas cuentas y el mismo motor, redactados con frases fijas.
+import { QUE_ES, SECCIONES } from '../ayuda.js';
 import { cargar, jugar } from '../nucleo/tablero.js';
 import { comparacion, vistaGeneral, estudio, nombreRes, intenta } from './herramientas.js';
 import { deVerdad, todas, pendientes, cartaId } from '../estado.js';
@@ -42,9 +43,12 @@ async function sobreJugada(js, ctx, vistas, senal) {
   const s = await estudio(fen, { yo, probar: js.filter(x => intenta(cargar(fen), x)), vistas, senal }), a = s.mejores[0]; vistas.ver(fen);
   return { texto: [...s.probadas.map(x => x.resultado ? `**${x.jugada}** ${x.resultado}.` : `**${x.jugada}** ${x.diferencia_con_la_mejor === 0 ? 'es la mejor' : Math.abs(x.diferencia_con_la_mejor) < 5 ? 'está bien, casi tan buena como la mejor' : Math.abs(x.diferencia_con_la_mejor) < 10 ? 'es algo floja' : 'es un error'}: tu probabilidad de ganar quedaría en el ${num(x.prob_ganar_usuario)} %. Lo que seguiría: ${x.respuesta}.`), s.probadas.some(x => x.diferencia_con_la_mejor) ? `Lo mejor era ${a.variante}, con un ${num(a.prob_ganar_usuario)} %.` : ''].filter(Boolean).join('\n\n') };
 }
+// Preguntas sobre la propia app: contesta con los mismos textos de la ayuda.
+const sobreLaApp = q => ({ texto: `${/import|anad/.test(q) ? SECCIONES[1].haz[0][1] : `${QUE_ES}\n\n${SECCIONES.map(s => `- **${s.t}**: ${s.que}`).join('\n')}`}\n\nLa guía completa está en el botón **?** de arriba.` });
 export async function sinIA(texto, ctx, vistas, senal) {
   const js = ctx?.fen ? [...texto.matchAll(/(?<![\p{L}\d])(?:[O0]-[O0](?:-[O0])?|[CATDR][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8])(?:=[CATD])?(?![\p{L}\d])/gu)].map(m => m[0]).slice(0, 3) : []; if (js.length) return sobreJugada(js, ctx, vistas, senal);
   const q = texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), dias = q.match(/(\d+) dias/)?.[1] ?? (/semana/.test(q) ? 7 : /\bmes\b/.test(q) ? 30 : null), ult = q.match(/ultim\w* (\d+)/)?.[1];
+  if (/(como (funciona|se usa|uso)|que (puedo|se puede) hacer (aqui|con|en) |que puedes hacer|para que sirve|ayuda con la app|instal|import|anad\w* partidas)/.test(q)) return sobreLaApp(q);
   if (/repito este/.test(q) && ctx?.partida) { const e = ctx.partida.err.find(x => x.i === ctx.n - 1), fam = deCausa[e?.id]; if (fam) { const l = erroresDe(deVerdad()).filter(x => x.fam === fam.id), o = l.filter(x => x.e !== e).sort((a, b) => b.f.t - a.f.t)[0]; return { texto: `Sí: es del tipo ${tit(fam.id)}, y te ha pasado ${cuantos(l.length, 'vez', 'veces')} en ${cuantos(new Set(l.map(x => x.f.id)).size, 'partida')}. ${rasgos(fam.id)}${fam.haz}`, tarjetas: [...(o ? [{ tipo: 'tablero', fen: detalle(o.f, o.e).j.antes, u: [detalle(o.f, o.e).j.uci], titulo: `Otra vez, contra ${o.f.riv}`, abajo: o.f.c, de: [o.f.id, o.e.i] }] : []), { tipo: 'practica', ids: pendientes({ familia: fam.id }).slice(0, 10).map(x => cartaId(x.f, x.e)), titulo: fam.titulo }] }; } }
   if (/reloj|tiempo|segundos/.test(q) && !/esta (jugada|posicion)/.test(q)) return sobreReloj();
   const deTodo = /(repit|mis (ultim|partid)|patron|mejoro|por donde emp|apertura)/.test(q);

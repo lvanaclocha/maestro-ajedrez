@@ -11,11 +11,12 @@ import { entrenar } from './pantallas/entrenar.js';
 import { jugar } from './pantallas/jugar.js';
 import { analizar } from './pantallas/analizar.js';
 import { ajustes } from './pantallas/ajustes.js';
+import { ayuda, abreAyuda } from './pantallas/ayuda.js';
 import { vueltaDeOpenRouter } from './pantallas/conexion.js';
 
-const RUTAS = { hoy, partidas, partida, patrones, patron, entrenar, jugar, analizar, preguntar: analizar, ajustes }, PADRE = { partida: 'partidas', patron: 'patrones', preguntar: 'analizar' };
+const RUTAS = { hoy, partidas, partida, patrones, patron, entrenar, jugar, analizar, preguntar: analizar, ajustes, ayuda }, PADRE = { partida: 'partidas', patron: 'patrones', preguntar: 'analizar' };
 const NAV = [['hoy', 'Hoy'], ['partidas', 'Partidas'], ['patrones', 'Patrones'], ['entrenar', 'Entrenar'], ['jugar', 'Jugar'], ['analizar', 'Analizar']];
-document.body.classList.add(E.casa); const app = document.getElementById('app'), nav = document.querySelector('.barra-nav'); document.querySelector('.ajus').append(icono('ajustes'));
+document.body.classList.add(E.casa); const app = document.getElementById('app'), nav = document.querySelector('.barra-nav'); document.querySelector('a.ajus').append(icono('ajustes')); const interr = document.querySelector('.interr'); interr.append(icono('ayuda')); interr.onclick = () => abreAyuda(app.dataset.p);
 nav.append(...NAV.map(([k, t]) => h('a', { href: '#' + k, 'data-k': k }, icono(k, 24), h('span', t))));
 let suelta;
 function ve() {
