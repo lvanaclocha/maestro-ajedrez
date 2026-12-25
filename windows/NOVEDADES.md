@@ -1,4 +1,4 @@
-**Nuevo en la 1.3.1:** la ayuda explica quién encuentra tus errores (el motor y unas reglas, sin IA), para qué sirve conectar una IA y qué se le envía.
+**Nuevo en la 1.3.2:** arreglada la conexión con tu plan de ChatGPT. Antes, un clic en el programa mientras aceptabas en el navegador la cancelaba sin decir nada. Ahora solo se cancela con el botón, el programa vuelve a primer plano al terminar y, si algo falla, explica qué ha pasado y qué puedes hacer.
 
 Si ya tienes el programa, toca «Actualizar» en el aviso que sale en Hoy o en Ajustes. Tus datos se quedan como están.
 

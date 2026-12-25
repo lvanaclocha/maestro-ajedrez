@@ -15,7 +15,7 @@ import { jugar } from './pantallas/jugar.js';
 import { analizar } from './pantallas/analizar.js';
 import { ajustes } from './pantallas/ajustes.js';
 import { ayuda, abreAyuda } from './pantallas/ayuda.js';
-import { vueltaDeOpenRouter } from './pantallas/conexion.js';
+import { recupera, vueltaDeOpenRouter } from './pantallas/conexion.js';
 import { abreImportar } from './pantallas/importar.js';
 import { buscaVersion } from './pantallas/windows.js';
 import { vigila } from './vigila.js';
@@ -39,5 +39,5 @@ async function empieza(antes) {
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(empieza) : await empieza(window.claude?.hot?.data);
 // En el programa de Windows: partidas abiertas con doble clic, avisos que llevan a una pantalla, partidas nuevas y versiones nuevas.
-if (W) { const pgn = async () => { const l = await W.pgn(); if (l.length) { document.querySelectorAll('dialog[open]').forEach(d => d.close()); abreImportar(null, l); } }; W.oye('pgn', pgn); W.oye('ir', r => { location.hash = r; }); pgn(); vigila(); setTimeout(buscaVersion, 4000); }
+if (W) { const pgn = async () => { const l = await W.pgn(); if (l.length) { document.querySelectorAll('dialog[open]').forEach(d => d.close()); abreImportar(null, l); } }; W.oye('pgn', pgn); W.oye('ir', r => { location.hash = r; }); pgn(); recupera(); vigila(); setTimeout(buscaVersion, 4000); }
 if (E.casa === 'web' && 'serviceWorker' in navigator && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register('sw.js').catch(e => console.warn('sin conexión no disponible', e));

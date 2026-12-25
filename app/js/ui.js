@@ -30,10 +30,11 @@ let aviso; export function avisa(texto, ms = 4500) {
   aviso ??= document.body.appendChild(h('div.aviso', { role: 'status', 'aria-live': 'polite' })); aviso.textContent = texto; aviso.classList.add('ve'); clearTimeout(aviso.t); aviso.t = setTimeout(() => aviso.classList.remove('ve'), ms); }
 
 // Ventana modal con <dialog>. Devuelve { cerrar }.
-export function ventana(titulo, contenido, { ancho, alCerrar } = {}) {
+// fija: un clic fuera no la cierra.
+export function ventana(titulo, contenido, { ancho, alCerrar, fija } = {}) {
   const d = h('dialog.ventana', { 'aria-label': titulo, style: ancho ? { '--ancho': ancho } : null }), cerrar = () => d.close();
   d.append(h('header', h('h2', titulo), soloIcono('cerrar', 'Cerrar', cerrar)), h('div.cuerpo', contenido));
-  d.addEventListener('close', () => { d.remove(); alCerrar?.(); }); d.addEventListener('click', e => { if (e.target === d) cerrar(); });
+  d.addEventListener('close', () => { d.remove(); alCerrar?.(); }); if (!fija) d.addEventListener('click', e => { if (e.target === d) cerrar(); });
   document.body.append(d); d.showModal(); return { cerrar, nodo: d };
 }
 export const pregunta = (titulo, texto, si, clase = '') => new Promise(res => { let r = false; const v = ventana(titulo, [h('p', texto), h('div.fila', boton(si, () => { r = true; v.cerrar(); }, 'fuerte ' + clase), boton('Cancelar', () => v.cerrar()))], { ancho: '440px', alCerrar: () => res(r) }); });

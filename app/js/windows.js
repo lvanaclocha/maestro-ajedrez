@@ -25,7 +25,7 @@ export const W = T ? {
   motor: manda('motor_prueba').then(m => { console.info('motor', m.nombre, m.nucleos); return m; }).catch(e => { console.warn('motor nativo', e); return null; }), motorNativo, plan,
   async guarda(nombre, blob) { if (!await manda('guarda_fichero', new Uint8Array(await blob.arrayBuffer()), { headers: { nombre } })) throw Object.assign(new Error('cancelado'), { code: 'cancelled' }); },
   pgn: () => manda('pgn_abiertos'), ajustes: () => manda('ajustes'), ponAjustes: x => manda('pon_ajustes', x), aLaVista: () => manda('a_la_vista'), avisa: (titulo, texto, ruta) => manda('avisa', { titulo, texto, ruta }), oye: (q, f) => T.event.listen(q, e => f(e.payload)),
-  openrouter: () => manda('openrouter_entra'), cancela: () => manda('conexion_cancela'), entra: () => manda('chatgpt_entra'), sale: () => manda('chatgpt_sale'), sesion: () => manda('chatgpt_estado'), modelos: () => manda('chatgpt_modelos'),
+  openrouter: () => manda('openrouter_entra'), cancela: () => manda('conexion_cancela'), entra: (nueva = false) => manda('chatgpt_entra', { nueva }), sale: () => manda('chatgpt_sale'), sesion: () => manda('chatgpt_estado'), modelos: () => manda('chatgpt_modelos'),
   version: () => T.app.getVersion(),
   // La última versión publicada, si es más nueva que esta.
   async nueva() {
