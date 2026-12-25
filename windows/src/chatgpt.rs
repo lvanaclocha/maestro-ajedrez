@@ -76,7 +76,7 @@ pub async fn chatgpt_entra(app: AppHandle, e: State<'_, Espera>, nueva: bool) ->
     let mut q: Vec<(&str, &str)> = vec![("response_type", "code"), ("redirect_uri", &vuelta), ("scope", "openid profile email offline_access resource.invoke chatgpt.tokens.use.direct"), ("resource", API), ("state", &estado), ("nonce", &nonce), ("code_challenge_method", "S256"), ("code_challenge", &cc), ("ext_agent_host_id", &host)];
     match &vieja { Some(c) => { q.push(("client_id", &c.client_id)); if !c.id_token.is_empty() { q.push(("id_token_hint", &c.id_token)); } } None => q.extend([("client_id", "dynamic_agent_client"), ("agent_name_hint", "Maestro de Ajedrez")]) }
     // OpenAI solo pregunta la primera vez. Si entonces no se permitió usar el plan, hay que pedirle que lo pregunte de nuevo.
-    if vieja.as_ref().is_some_and(|c| !c.con_plan()) { q.push(("prompt", "consent")); }
+    if vieja.as_ref().is_some_and(|c| !c.sub.is_empty() && !c.con_plan()) { q.push(("prompt", "consent")); }
     abre(&app, url::Url::parse_with_params(&format!("{}/api/accounts/authorize", emisor()), &q).unwrap().as_str())?;
     let v = espera(l, "/auth/callback", &estado, corta).await?; llega(&app);
     let code = v.get("code").ok_or_else(|| match v.get("error").map(String::as_str) { None | Some("access_denied") => "rechazado".to_string(), Some(x) => format!("OpenAI: {x}") })?;
