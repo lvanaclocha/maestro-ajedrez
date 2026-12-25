@@ -9,6 +9,7 @@ import { Tablero } from '../tablero.js';
 import { filaPartida, avance } from './comun.js';
 import { panelImportar, abreImportar } from './importar.js';
 import { icono } from '../ui.js';
+import { avisoVersion } from './windows.js';
 
 const DIA = 864e5;
 // Lleva una pregunta a Analizar; `x` ({ f, e } o { f, n }) es la posición que debe estar en el tablero.
@@ -16,7 +17,7 @@ export const pide = (t, x) => { recado.setItem('pregunta', t); location.hash = '
 const TRAMOS = [['25', 'Últimas 25'], ['7d', '7 días'], ['30d', '30 días']];
 export function hoy(host) {
   const tabs = []; let tramo = '25';
-  if (!deVerdad().length) { const av = avance(), ya = todas().length; cambia(host, h('section.portada', h('div.in', h('div', h('h1', ya ? 'Ya tengo tus partidas' : 'Descubre qué errores repites'), h('p', ya ? `Stockfish está repasando ${cuantos(ya, 'partida')}, empezando por las más recientes. En cuanto termine las primeras verás aquí qué te cuesta más puntos.` : 'Conecta tu cuenta de Lichess o de Chess.com, o pasa un fichero PGN. Stockfish repasa las partidas en tu aparato y aquí verás qué te cuesta más puntos, con tus propias posiciones y la jugada que había que hacer.'), h('a.como', { href: '#ayuda' }, 'Cómo funciona')))), h('div.in.pag', av, h('h2', ya ? 'Traer más partidas' : 'Trae tus partidas'), panelImportar(() => av.pinta()))); const a = oye('avance', av.pinta), b = oye('fichas', () => { if (deVerdad().length) { a(); hoy(host); } }); return () => { a(); b(); }; }
+  if (!deVerdad().length) { const av = avance(), ya = todas().length; cambia(host, h('section.portada', h('div.in', h('div', h('h1', ya ? 'Ya tengo tus partidas' : 'Descubre qué errores repites'), h('p', ya ? `Stockfish está repasando ${cuantos(ya, 'partida')}, empezando por las más recientes. En cuanto termine las primeras verás aquí qué te cuesta más puntos.` : 'Conecta tu cuenta de Lichess o de Chess.com, o pasa un fichero PGN. Stockfish repasa las partidas en tu aparato y aquí verás qué te cuesta más puntos, con tus propias posiciones y la jugada que había que hacer.'), h('a.como', { href: '#ayuda' }, 'Cómo funciona')))), h('div.in.pag', avisoVersion(), av, h('h2', ya ? 'Traer más partidas' : 'Trae tus partidas'), panelImportar(() => av.pinta()))); let luego; const a = oye('avance', av.pinta), b = oye('fichas', () => { if (deVerdad().length) { a(); b(); luego = hoy(host); } }); return () => { a(); b(); luego?.(); }; }
   const pinta = () => {
     tabs.splice(0).forEach(t => t.soltar()); const q = tramo.endsWith('d') ? { desde: Math.floor(Date.now() / 6e5) * 6e5 - parseInt(tramo) * DIA } : { ultimas: +tramo }, { ahora, antes, c } = comparado(q), l = c.familias.filter(x => x.n), top = l[0], p = pendientes(), av = avance();
     const peor = top?.lista.filter(x => x.e.mv).sort((a, b) => b.coste - a.coste)[0], d = peor && detalle(peor.f, peor.e), caja = h('a.mini', { href: peor && `#analizar-${peor.f.id}-${peor.e.i + 1}`, 'aria-label': 'Analizar esta posición' });
@@ -26,7 +27,7 @@ export function hoy(host) {
       top ? h('p', `${cuantos(top.n, 'vez', 'veces')} en ${num(top.partidas)} de tus últimas ${cuantos(ahora.length, 'partida')}. Es lo que más puntos te cuesta ahora${top.nAntes ? `, y en todo tu historial te ha pasado ${num(top.n + top.nAntes)} veces` : ''}. ${familia(top.id).haz}`) : h('p', ahora.length ? 'Sigue así. Mira abajo cómo evolucionas.' : `La más reciente es de ${fecha(deVerdad()[0].t)}. Trae las nuevas para ver cómo vas.`),
       h('div.fila', top && boton('¿Por qué me pasa?', () => pide(`En mis últimas ${ahora.length} partidas lo que más se repite es «${frase}». ¿Por qué me pasa y qué hago para evitarlo?`, peor), 'fuerte', 'analizar'), top && h('a.boton', { href: `#entrenar-${top.id}` }, icono('entrenar', 20), 'Practicarlo'), boton('Añadir partidas', abreImportar, top ? '' : 'fuerte', 'mas'))),
       peor && h('figure', caja, h('figcaption', d.mal, ' ', h('b', d.bien))))),
-    h('div.in.pag', av, E.falloDatos && h('p.ojo', E.falloDatos),
+    h('div.in.pag', avisoVersion(), av, E.falloDatos && h('p.ojo', E.falloDatos),
       h('div.dos', h('section', h('h2', 'Qué sigues repitiendo'), h('p.tenue', antes.length ? `Errores por cada 100 jugadas: ahora y en las ${num(antes.length)} partidas anteriores.` : 'Errores por cada 100 jugadas. Con más partidas verás si van a más o a menos.'), h('div.evo', c.familias.filter(x => x.n || x.nAntes).map(x => h('a.evo1.' + (x.cambio === 'más' ? 'sube' : x.cambio === 'menos' ? 'baja' : 'igual'), { href: `#patron-${x.id}` }, h('span', familia(x.id).titulo), h('em', antes.length > 0 && [num(x.antes, 1), ' → '], h('b', num(x.por100, 1))), antes.length > 0 && h('small', cambioTxt(x)))))),
         h('section', h('h2', 'Pregunta a tu entrenador'), h('div.chips', ['Céntrate en mis últimas partidas: ¿qué errores sigo repitiendo?', '¿Cómo mejoro? Dime por dónde empezar', '¿Qué me pasa con el reloj?'].map(t => h('button.chip', { type: 'button', onclick: () => pide(t) }, t))),
           h('h2.sep', 'Tus metas'), metas(pinta), h('h2.sep', 'Qué entrenar hoy'), entreno(p))),

@@ -4,6 +4,7 @@ import { FAMILIAS } from './nucleo/consejos.js';
 import { erroresDe, resumen, reloj, control, comparar } from './nucleo/estadisticas.js';
 import { mideNivel, ponNivel } from './nucleo/nivel.js';
 
+// casa: dónde corre, 'claude' o 'web'. El programa de Windows es la versión web con W (windows.js).
 export const E = { casa: window.claude?.use ? 'claude' : 'web', almacen: null, perfil: { cuentas: {}, alias: [], sitio: 'lichess', ritmos: 'ultraBullet,bullet,blitz,rapid,classical', metas: [] }, fichas: [], repaso: {}, libro: {}, charlas: [], filtro: { cuantas: '0', ritmo: '' }, falloDatos: '' };
 const oyentes = {}; export const oye = (q, fn) => { (oyentes[q] ??= new Set()).add(fn); return () => oyentes[q].delete(fn); };
 export const avisar = (q, d) => oyentes[q]?.forEach(fn => fn(d));

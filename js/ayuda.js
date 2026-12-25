@@ -1,5 +1,6 @@
 // Los textos de la ayuda. Los usan la guía, el «?» de cada pantalla y la IA cuando le preguntan cómo funciona la app: así dicen todos lo mismo.
 import { E } from './estado.js';
+import { W } from './windows.js';
 const web = E.casa === 'web';
 export const QUE_ES = 'Maestro de Ajedrez busca en tus partidas los errores que repites, te enseña la jugada que había que hacer y te ayuda a no volver a caer. No es un curso: aprendes sobre todo con tus propias posiciones.';
 // k: pantalla e icono; que: para qué sirve; haz: [lo que quieres, cómo se hace].
@@ -9,7 +10,7 @@ export const SECCIONES = [
     ['Saber si mejoras', '«Qué sigues repitiendo» compara esas partidas con las anteriores y dice qué va a más y qué va a menos.'],
     ['Ponerte una meta', 'Por ejemplo, llegar a la jugada 20 con más tiempo. Se comprueba sola con cada partida nueva.']] },
   { k: 'partidas', t: 'Partidas', que: 'Todas tus partidas, y dentro de cada una, dónde se torció.', haz: [
-    ['Añadir partidas', web ? '«Añadir partidas» las trae de Lichess, de Chess.com o de un fichero PGN. «Traer las nuevas» coge solo las que faltan.' : '«Añadir partidas» te da el enlace para descargar el fichero de Lichess o de Chess.com, y luego lo eliges ahí mismo. También vale cualquier PGN.'],
+    ['Añadir partidas', web ? '«Añadir partidas» las trae de Lichess, de Chess.com o de un fichero PGN. «Traer las nuevas» coge solo las que faltan.' + (W ? ' Con el programa abierto, las nuevas entran solas.' : '') : '«Añadir partidas» te da el enlace para descargar el fichero de Lichess o de Chess.com, y luego lo eliges ahí mismo. También vale cualquier PGN.'],
     ['Encontrar una', 'Busca por rival o apertura y filtra por resultado o color. «Perdidas por tiempo» es un buen sitio para empezar.'],
     ['Repasarla', 'Al abrirla ves la curva, los relojes y tus errores del más caro al más barato. En cada uno, «Ver el castigo» enseña por qué falla y «Ver lo mejor», qué había que jugar.']] },
   { k: 'patrones', t: 'Patrones', que: 'Tus errores agrupados por tipo, del que más te cuesta al que menos.', haz: [

@@ -21,8 +21,8 @@ export async function encolar(l, max = Infinity) {
 }
 // Con `todo` se baja el historial entero por tandas. Si se corta, la próxima vez sigue por donde iba.
 export async function importaSitio(sitio, q, control) { try { return await trae(sitio, q, control); } finally { trabajo.baja = null; avisar('cola'); } }
-async function trae(sitio, { max, desde, todo }, { avance, ...control } = {}) {
-  const u = cuenta(sitio), ritmos = E.perfil.ritmos, r = { nuevas: 0, vistas: 0 }; guardaPerfil({ sitio });
+async function trae(sitio, { max, desde, todo, sola }, { avance, ...control } = {}) {
+  const u = cuenta(sitio), ritmos = E.perfil.ritmos, r = { nuevas: 0, vistas: 0 }; if (!sola) guardaPerfil({ sitio });
   if (!todo) { const l = await deSitio(sitio, u, { max, desde, ritmos }, { avance, ...control }); guardaPerfil({ importado: Date.now() }); return encolar(l); }
   const pon = c => guardaPerfil({ hist: { ...E.perfil.hist, [sitio]: { u, ritmos, ...E.perfil.hist?.[sitio], ...c } } }); let h = E.perfil.hist?.[sitio]; if (h && (h.u !== u || h.ritmos !== ritmos)) { h = null; guardaPerfil({ hist: { ...E.perfil.hist, [sitio]: undefined } }); }
   const b = trabajo.baja = { van: E.fichas.filter(f => f.src === sitio).length, total: null }; cuantasHay(sitio, u, ritmos).then(n => { b.total = n; avisar('avance'); });

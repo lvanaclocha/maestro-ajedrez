@@ -1,21 +1,25 @@
-// Stockfish dentro del navegador: un motor «vivo» para lo que se ve y un equipo aparte para analizar partidas enteras.
+// Stockfish: un motor «vivo» para lo que se ve y un equipo aparte para analizar partidas enteras. En el navegador corre en WebAssembly; en el programa de Windows, el nativo.
 import { Motor, Equipo } from './nucleo/uci.js';
+import { W } from './windows.js';
 const RUTA = new URL('../lib/stockfish.js', import.meta.url);
-export function crear(hash = 16) {
+const nucleos = navigator.hardwareConcurrency || 2;
+function delNavegador() {
   const w = new Worker(RUTA); let fallo;
   w.addEventListener('error', e => { fallo = e; console.error('motor', e.message); });
-  return new Motor({ enviar: s => w.postMessage(s), escuchar: fn => w.addEventListener('message', e => fn(String(e.data))), cerrar: () => w.terminate() }, hash);
+  return { enviar: s => w.postMessage(s), escuchar: fn => w.addEventListener('message', e => fn(String(e.data))), cerrar: () => w.terminate() };
 }
-let vivo; export const motor = () => vivo ??= crear(32);
+export function crear(hash = 16, { fondo = true, hilos = 1 } = {}) { const m = new Motor(W ? W.motorNativo(delNavegador, { fondo }) : delNavegador(), hash); if (W && hilos > 1) m.di('setoption name Threads value ' + hilos); return m; }
+let vivo; export const motor = () => vivo ??= crear(W ? 128 : 32, { fondo: false, hilos: Math.max(1, Math.min(4, nucleos >> 1)) });
 const movil = matchMedia('(pointer: coarse)').matches;
-let eq; export const equipo = () => eq ??= new Equipo(crear, Math.max(1, Math.min(movil ? 2 : 4, (navigator.hardwareConcurrency || 2) - 1)));
+let eq; export const equipo = () => eq ??= new Equipo(() => crear(), Math.max(1, Math.min(W ? 12 : movil ? 2 : 4, nucleos - 1)));
 export const soltarEquipo = () => { eq?.cerrar(); eq = null; };
 
-// Pregunta al motor vivo por una posición, con memoria para no repetir. Devuelve hasta `lineas` variantes.
+// Pregunta al motor vivo por una posición, con memoria para no repetir. Devuelve hasta `lineas` variantes. El nativo, en el mismo tiempo, mira cuatro veces más.
+let mas; const fuerza = async () => mas ??= await W?.motor ? 4 : 1;
 const memo = new Map();
 export async function mira(fen, { lineas = 1, nodos = 400000, senal } = {}) {
   const k = `${fen}|${lineas}|${nodos}`; if (memo.has(k)) return memo.get(k);
-  const r = await motor().analizar(fen, { nodos, lineas, senal, opciones: { UCI_LimitStrength: 'false', 'Skill Level': 20 } });
+  const r = await motor().analizar(fen, { nodos: nodos * await fuerza(), lineas, senal, opciones: { UCI_LimitStrength: 'false', 'Skill Level': 20 } });
   if (senal?.aborted) throw new DOMException('Detenido', 'AbortError');
   if (memo.size > 400) memo.delete(memo.keys().next().value); memo.set(k, r.lineas); return r.lineas;
 }
