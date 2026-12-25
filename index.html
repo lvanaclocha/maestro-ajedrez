@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Maestro de Ajedrez</title>
+<meta name="claude:search" content="Aplicación de ajedrez en español para mejorar con tus propias partidas: importa partidas de Lichess o PGN, las analiza con Stockfish, ordena los errores que se repiten y los explica en lenguaje natural. Tiene un entrenador con el que se conversa delante del tablero, ejercicios con repaso espaciado, comparación de periodos y juego contra la máquina. Parecida a Aimchess o Chess DNA.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Descubre qué errores repites en tus partidas de ajedrez y habla con un entrenador apoyado en Stockfish.">
+<meta name="theme-color" content="#0f2a30">
+<script type="importmap">{"imports":{"chess.js":"./lib/ajedrez.js","chess-tactics":"./lib/ajedrez.js"}}</script>
+<link rel="stylesheet" href="lib/tablero/tablero.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/192.png">
+<link rel="apple-touch-icon" href="iconos/180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Maestro">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+<claude-header class="tira"><a href="#hoy" class="marca"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M7 21h11v-2.2c-1.5-1.4-1.5-3.6-1-5.8C18.5 8 16 4.5 11.5 3.5L11 2 9.5 4 6.5 8.5 5 12l2.2 1.5L10.5 11.5c.3 2-3 3.5-3.2 7.3z"/></svg>Maestro de Ajedrez</a><a href="#ajustes" class="ajus" aria-label="Ajustes" title="Ajustes"></a></claude-header>
+<nav class="barra-nav" aria-label="Secciones"></nav>
+<main id="app"><div class="cargando" role="status">Abriendo tus partidas…</div></main>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
