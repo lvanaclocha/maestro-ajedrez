@@ -1,0 +1,27 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Maestro de Ajedrez",
+  "version": "1.3.0",
+  "identifier": "io.github.lvanaclocha.maestroajedrez",
+  "build": { "frontendDist": "../dist/windows" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": { "dangerousDisableAssetCspModification": ["style-src"], "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'self' ipc: http://ipc.localhost https://lichess.org https://api.chess.com https://api.openai.com https://api.anthropic.com https://openrouter.ai https://generativelanguage.googleapis.com https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'none'" }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "Maestro de Ajedrez (software libre)",
+    "homepage": "https://lvanaclocha.github.io/maestro-ajedrez/",
+    "copyright": "GPL-3.0-or-later",
+    "category": "Game",
+    "shortDescription": "Descubre qué errores repites en tus partidas de ajedrez",
+    "icon": ["iconos/32.png", "iconos/128.png", "iconos/256.png", "iconos/icono.ico"],
+    "resources": { "motor/": "motor/", "licencias/": "licencias/" },
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
+      "nsis": { "installMode": "currentUser", "languages": ["Spanish"], "installerIcon": "iconos/icono.ico", "installerHooks": "instalador.nsh", "startMenuFolder": "" }
+    }
+  }
+}

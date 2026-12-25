@@ -1,15 +1,16 @@
-// Conversación con ChatGPT (API de OpenAI), Gemini y OpenRouter, desde el navegador y con la clave de la persona.
+// Conversación con ChatGPT (con clave o, en Windows, con el plan de la persona), Gemini y OpenRouter, sin pasar por ningún servidor nuestro.
 import { RONDAS, usa } from './ronda.js';
+import { W } from '../windows.js';
 // Lee una respuesta que llega a trozos (SSE) y entrega cada suceso ya leído.
-async function* sucesos(r) {
-  const l = r.body.pipeThrough(new TextDecoderStream()).getReader(); let b = '';
+async function* sucesos(texto) {
+  const l = texto.getReader(); let b = '';
   for (;;) { const { value, done } = await l.read(); b += done ? '\n\n' : value; let i; while ((i = b.search(/\r?\n/)) >= 0) { const s = b.slice(0, i); b = b.slice(i + (b[i] === '\r' ? 2 : 1)); if (!s.startsWith('data:')) continue; const d = s.slice(5).trim(); if (!d || d === '[DONE]') continue; try { yield JSON.parse(d); } catch { /* trozo que no es JSON */ } } if (done) return; }
 }
 class ErrorApi extends Error { constructor(estado, codigo, texto) { super(texto); this.estado = estado; this.codigo = codigo; } }
 const lee = e => { const x = Array.isArray(e) ? e[0]?.error : e?.error ?? e; return [x?.code ?? x?.status, x?.message ?? '']; };
 async function pide(url, clave, cuerpo, senal, extra) {
   const r = await fetch(url, { method: 'POST', signal: senal, headers: { 'content-type': 'application/json', authorization: `Bearer ${clave}`, ...extra }, body: JSON.stringify(cuerpo) });
-  if (!r.ok) { const [c, t] = lee(await r.json().catch(() => null)); throw new ErrorApi(r.status, c, t); } return r;
+  if (!r.ok) { const [c, t] = lee(await r.json().catch(() => null)); throw new ErrorApi(r.status, c, t); } return r.body.pipeThrough(new TextDecoderStream());
 }
 // Junta los trozos de una respuesta en el formato de chat. Algunos servicios no numeran las consultas: entonces manda su identificador.
 async function chat(url, clave, cuerpo, senal, alTrozo, extra) {
@@ -25,10 +26,12 @@ const SITIOS = { gemini: ['https://generativelanguage.googleapis.com/v1beta/open
 export async function habla({ prov, clave, modelo, reglas, turnos, tools, alTexto, senal, Fallo }) {
   let dicho = ''; const suma = t => { dicho += t; alTexto(dicho); }, parrafo = () => { if (dicho && !dicho.endsWith('\n\n')) dicho += '\n\n'; }, acaba = cortado => { if (!dicho.trim()) throw new Fallo('empty_completion'); return { texto: dicho, cortado }; };
   try {
-    if (prov === 'openai') {
-      const input = turnos.map(t => ({ ...t })), defs = tools.map(t => ({ type: 'function', name: t.name, description: t.description, parameters: t.inputSchema, strict: false }));
+    if (prov === 'openai' || prov === 'plan') {
+      const input = turnos.map(t => ({ ...t })), sueltas = tools.map(t => ({ type: 'function', name: t.name, description: t.description, parameters: t.inputSchema, strict: false }));
+      // Con el plan, OpenAI pide las herramientas agrupadas.
+      const plan = prov === 'plan', defs = plan ? [{ type: 'namespace', name: 'maestro', description: 'Las partidas de la persona, sus errores y Stockfish.', tools: sueltas }] : sueltas, pregunta = c => plan ? W.plan(c, senal) : pide('https://api.openai.com/v1/responses', clave, c, senal);
       for (let r = 0; ; r++) {
-        const out = []; let fin; for await (const e of sucesos(await pide('https://api.openai.com/v1/responses', clave, { model: modelo, instructions: reglas, input, tools: defs, store: false, stream: true, ...(r >= RONDAS && { tool_choice: 'none' }) }, senal))) {
+        const out = []; let fin; for await (const e of sucesos(await pregunta({ model: modelo, instructions: reglas, input, tools: defs, store: false, stream: true, ...(r >= RONDAS && { tool_choice: 'none' }) }))) {
           if (e.type === 'response.output_text.delta') suma(e.delta); else if (e.type === 'response.output_item.done') out.push(e.item); else if (/^response\.(completed|incomplete|failed)$/.test(e.type)) fin = e; else if (e.type === 'error') throw new ErrorApi(500, e.code, e.message ?? ''); }
         if (!fin) throw new ErrorApi(0, '', 'La respuesta no ha terminado.'); if (fin.type === 'response.failed') { const x = fin.response?.error; throw new ErrorApi(500, x?.code, x?.message ?? ''); }
         const pedidas = out.filter(x => x.type === 'function_call'); if (!pedidas.length || fin.type === 'response.incomplete') return acaba(fin.type === 'response.incomplete');
@@ -43,7 +46,8 @@ export async function habla({ prov, clave, modelo, reglas, turnos, tools, alText
   } catch (e) {
     if (senal?.aborted || e?.name === 'AbortError') throw new DOMException('Detenido', 'AbortError'); if (e instanceof Fallo) { e.texto ??= dicho; throw e; }
     const t = `${e.codigo ?? ''} ${e.message ?? ''}`, f = new Fallo('', dicho); console.warn(prov, e.estado, t);
-    if (e.estado === 402 || /insufficient_quota|billing|credits/i.test(t)) f.message = prov === 'openrouter' ? 'Tu cuenta de OpenRouter no tiene saldo para ese modelo. Elige uno gratis en Ajustes o añade saldo.' : 'La cuenta de esa clave no tiene saldo.';
+    if (prov === 'plan') { const cod = /usage_limit_exceeded/.test(t) ? 'plan_limite' : /^sesion|invalid_user/.test(t) ? 'plan_sesion' : /not_eligible|not_authorized|authorization_context/.test(t) || e.estado === 403 ? 'plan_cuenta' : ''; if (cod) throw new Fallo(cod, dicho); if (e.estado === 503) f.message = 'ChatGPT no está disponible ahora mismo. Prueba dentro de un rato.'; else if (e.estado === 429) f.message = 'ChatGPT pide esperar un poco antes de otra pregunta.'; else if (e.estado === 400 || e.estado === 404) f.message = 'Ese modelo no sirve para esto. Elige otro en Ajustes.'; else if (e.estado === 401) f.message = new Fallo('plan_sesion').message; }
+    else if (e.estado === 402 || /insufficient_quota|billing|credits/i.test(t)) f.message = prov === 'openrouter' ? 'Tu cuenta de OpenRouter no tiene saldo para ese modelo. Elige uno gratis en Ajustes o añade saldo.' : 'La cuenta de esa clave no tiene saldo.';
     else if (e.estado === 401 || e.estado === 403 || /api key not valid|invalid.*api.?key/i.test(t)) f.message = 'La clave no es válida o ya no tiene permiso. Revísala en Ajustes.';
     else if (e.estado === 429) f.message = prov === 'openrouter' && /free/i.test(modelo + t) ? 'Has llegado al límite de los modelos gratis por ahora. Prueba más tarde o elige otro modelo en Ajustes.' : 'Has llegado al límite de uso por ahora. Prueba dentro de un rato.';
     else if (e.estado === 404 || /model.*(not found|does not exist)/i.test(t)) f.message = 'Ese modelo no está disponible con tu clave. Elige otro en Ajustes.';

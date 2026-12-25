@@ -1,9 +1,14 @@
 // Conectar con OpenRouter sin copiar claves: se abre su página, la persona acepta y vuelve aquí (OAuth con PKCE).
+import { W } from '../windows.js';
 const VER = 'maestro-verifica', b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 export async function vete() { const v = b64(crypto.getRandomValues(new Uint8Array(48))), reto = b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))); sessionStorage.setItem(VER, v); location.href = 'https://openrouter.ai/auth?' + new URLSearchParams({ callback_url: location.origin + location.pathname, code_challenge: reto, code_challenge_method: 'S256' }); }
 // Al volver, la dirección trae un código que se cambia por la clave. Devuelve la clave, o nada si no venimos de allí.
 export async function vuelve() {
-  const q = new URLSearchParams(location.search), code = q.get('code'); let v; try { v = sessionStorage.getItem(VER); sessionStorage.removeItem(VER); } catch { /* sin almacenamiento */ } if (!code || !v) return null; history.replaceState(null, '', location.pathname + '#ajustes');
+  const q = new URLSearchParams(location.search), code = q.get('code'); let v; try { v = sessionStorage.getItem(VER); sessionStorage.removeItem(VER); } catch { /* sin almacenamiento */ } if (!code || !v) return null; history.replaceState(null, '', location.pathname + '#ajustes'); return canjea(code, v);
+}
+// En el programa de Windows se abre el navegador de siempre y el permiso vuelve al programa.
+export async function entra() { const { code, verifica } = await W.openrouter(); return canjea(code, verifica); }
+async function canjea(code, v) {
   const r = await fetch('https://openrouter.ai/api/v1/auth/keys', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code, code_verifier: v, code_challenge_method: 'S256' }) }), o = await r.json().catch(() => null); if (!r.ok || !o?.key) throw new Error('OpenRouter no ha dado la clave.'); return o.key;
 }
 const GRATIS = ['z-ai/glm-5.3:free', 'prime-intellect/intellect-4:free', 'nvidia/nemotron-3-ultra-550b-a55b:free', 'google/gemma-4-31b-it:free'], BUENOS = ['anthropic/claude-opus-5.6', 'anthropic/claude-sonnet-5.6', 'anthropic/claude-haiku-5.5', 'openai/gpt-6.2-sol', 'openai/gpt-6.1-terra', 'google/gemini-4-neon', 'google/gemini-3.8-flash'];

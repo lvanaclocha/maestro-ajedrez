@@ -1,6 +1,6 @@
 {
   "name": "maestro-ajedrez",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Encuentra los errores que repites en tus partidas de ajedrez y habla de ellos con un entrenador apoyado en Stockfish.",
   "scripts": {
     "bibliotecas": "node construir.mjs",

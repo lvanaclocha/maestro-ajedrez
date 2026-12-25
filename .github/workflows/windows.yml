@@ -1,0 +1,111 @@
+# Construye el programa de Windows, lo instala y lo prueba en un Windows de verdad y, si la versión es nueva, la publica.
+name: Programa de Windows
+on:
+  push:
+    branches: [main, prueba-windows]
+    paths: ['windows/**', 'app/**', 'armar.mjs', 'pruebas/windows-real.cjs', 'pruebas/falso-openai.cjs', '.github/workflows/windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  # Dos a la vez: «publicado» es el instalador tal como se descarga; «prueba» lleva los ganchos para imitar a OpenAI, al navegador y al cuadro de guardar.
+  programa:
+    strategy:
+      fail-fast: false
+      matrix:
+        modo: [publicado, prueba]
+    runs-on: windows-latest
+    # En una rama de pruebas, que algo no salga es parte del ensayo: no cuenta como fallo ni manda correos. En la principal, sí.
+    continue-on-error: ${{ github.ref != 'refs/heads/main' }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      # Stockfish oficial, sin modificar. Código: https://github.com/official-stockfish/Stockfish/tree/sf_19
+      STOCKFISH: https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-windows-x86-64-universal.zip
+      HUELLA: 3c8bf1f9ea66a09350a40df4f632288285ac206d99f33ab5842c408fc30b48a7
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/cache@v5
+        with:
+          path: |
+            ~/.cargo/registry
+            windows/target
+          key: windows-${{ matrix.modo }}-${{ hashFiles('windows/Cargo.lock') }}
+          restore-keys: windows-${{ matrix.modo }}-
+      - name: Motor
+        run: |
+          curl -sSLf --retry 3 -o motor.zip "$STOCKFISH"; echo "$HUELLA  motor.zip" | sha256sum -c -
+          rm -rf sf; mkdir -p sf windows/motor windows/licencias; 7z x motor.zip -osf > /dev/null; find sf -type f | head -40
+          find sf -name '*.exe' -exec cp {} windows/motor/stockfish.exe \;; cp "$(find sf -iname 'Copying.txt' | head -1)" windows/licencias/STOCKFISH.txt
+          printf 'uci\nposition startpos\ngo nodes 200000\n' > entra.txt; (cat entra.txt; sleep 5) | windows/motor/stockfish.exe | grep -E '^(id name|bestmove)'
+      - name: Preparar
+        run: |
+          node armar.mjs; node windows/licencias.mjs; rustc --version; mkdir -p fotos entrega; echo "FOTOS=$(cygpath -w "$PWD/fotos")" >> "$GITHUB_ENV"
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save --no-audit --no-fund playwright@1 | tail -1
+      - name: Construir el instalador
+        if: matrix.modo == 'publicado'
+        run: |
+          cd windows; npx --yes @tauri-apps/cli@2.13.1 build 2>&1 | grep -v -E 'Compiling|Downloaded|Downloading crates'
+          cp target/release/bundle/nsis/*-setup.exe ../entrega/Maestro-de-Ajedrez.exe; ls -l ../entrega
+      - name: Instalarlo, usarlo y desinstalarlo
+        if: matrix.modo == 'publicado'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          MSYS_NO_PATHCONV=1 ./entrega/Maestro-de-Ajedrez.exe /S; DONDE="$(cygpath "$LOCALAPPDATA")/Maestro de Ajedrez"; ls -l "$DONDE" "$DONDE/motor" "$DONDE/licencias"
+          node pruebas/windows-real.cjs publicado "$(cygpath -w "$DONDE/maestro-ajedrez.exe")"
+          MSYS_NO_PATHCONV=1 "$DONDE/uninstall.exe" /S; sleep 6; test ! -e "$DONDE/maestro-ajedrez.exe"; ! reg query 'HKCU\Software\Classes\MaestroDeAjedrez.pgn' 2>/dev/null; echo desinstalado
+      - name: Probar la conexión con ChatGPT, los enlaces y las copias
+        if: matrix.modo == 'prueba'
+        env:
+          CARGO_PROFILE_RELEASE_LTO: 'off'
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
+        run: |
+          cd windows; npx --yes @tauri-apps/cli@2.13.1 build --no-bundle --features prueba 2>&1 | grep -v -E 'Compiling|Downloaded|Downloading crates'
+          cd ..; node pruebas/windows-real.cjs prueba "$(cygpath -w windows/target/release/maestro-ajedrez.exe)"
+      - name: Fotos en el registro
+        if: always() && github.ref != 'refs/heads/main'
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          foreach ($f in Get-ChildItem fotos -Filter *.png -ErrorAction SilentlyContinue) {
+            $o = [System.Drawing.Image]::FromFile($f.FullName); $w = [Math]::Min(1100, $o.Width); $i = New-Object System.Drawing.Bitmap $o, $w, ([int]($o.Height * $w / $o.Width)); $m = New-Object System.IO.MemoryStream
+            $i.Save($m, [System.Drawing.Imaging.ImageFormat]::Jpeg); Write-Output "FOTO $($f.BaseName) $([Convert]::ToBase64String($m.ToArray()))"
+          }
+      - name: Fotos
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: fotos-${{ matrix.modo }}
+          path: fotos
+          if-no-files-found: ignore
+      - name: Guardar el instalador
+        if: matrix.modo == 'publicado' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v5
+        with:
+          name: entrega
+          path: entrega
+  publicar:
+    name: publicar si la versión es nueva
+    needs: programa
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: entrega
+          path: entrega
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="v$(node -p "require('./windows/tauri.conf.json').version")"; if gh release view "$V" > /dev/null 2>&1; then echo "$V ya está publicada"; exit 0; fi
+          gh release create "$V" entrega/Maestro-de-Ajedrez.exe --target "$GITHUB_SHA" --title "Maestro de Ajedrez ${V#v} para Windows" --notes-file windows/NOVEDADES.md

@@ -1,0 +1,1 @@
+{ "identifier": "principal", "description": "Lo que puede pedir la ventana de la app, además de las órdenes propias", "windows": ["principal"], "permissions": ["core:event:default", "core:app:default"] }

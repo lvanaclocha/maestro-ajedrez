@@ -133,3 +133,4 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;g
 .lista .linea{width:100%}.partida.mae{grid-template-columns:14px minmax(0,1fr) auto}
 .apartados>section{margin-top:34px}.apartados h2{margin-bottom:2px}
 a.tarjeta{color:inherit;text-decoration:none;grid-template-columns:auto minmax(0,1fr)}a.tarjeta:hover{background:var(--fonri)}a.tarjeta b{display:block}
+.novedad{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;background:var(--fonri);border-radius:6px;padding:12px 16px;margin:0 0 22px}.marca.marca{grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:10px 0;font-weight:600;cursor:pointer}.marca small{display:block;font-weight:400;color:var(--sua);font-size:15px;margin-top:2px}.marca:has(:disabled){opacity:.6;cursor:default}

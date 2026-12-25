@@ -5,8 +5,8 @@ import { SITIOS, direccion, mesChesscom, deTexto, valida, jugadores } from '../n
 const RIT = [['bullet', 'Bala'], ['blitz', 'Relámpago'], ['rapid', 'Rápida'], ['classical', 'Clásica']];
 const dicho = r => avisa(r.nuevas ? `${cuantos(r.nuevas, 'partida nueva', 'partidas nuevas')}. Empiezo a analizarlas.` : r.vistas ? 'No hay partidas nuevas: ya las tenías todas.' : 'No hay partidas en ese tramo.');
 // Panel para traer partidas. En la web instalable se piden al sitio; dentro de Claude hay que pasar por un fichero.
-export function panelImportar(alAcabar) {
-  const web = E.casa === 'web', est = h('div', { role: 'status' }), dentro = h('div'); let ctl, sitio = E.perfil.sitio;
+export function panelImportar(alAcabar, textos) {
+  const web = E.casa === 'web', est = h('div', { role: 'status' }), dentro = h('div'); let ctl, sitio = textos ? 'pgn' : E.perfil.sitio;
   const di = (...x) => cambia(est, x.some(Boolean) && h('p.tenue', x)), hecho = r => { di(); dicho(r); if (r.nuevas) alAcabar?.(); };
 
   // Fichero o texto: reconoce quién eres y mete todas las que no estuvieran.
@@ -33,6 +33,6 @@ export function panelImportar(alAcabar) {
         : h('ol.pasos', h('li', h('b', `Descarga el fichero de ${nom}.`), ' Se abre en otra pestaña y se guarda solo.', enlaces), h('li', h('b', 'Elígelo aquí.'), h('div.fila', eligeFichero()))),
       h('p.tenue', 'Sin contraseña: solo se leen tus partidas públicas. El motor las analiza de la más reciente a la más antigua mientras tengas la app abierta, y al volver sigue donde iba.', cc && ' Chess.com puede tardar unas horas en publicar las más recientes, y las partidas diarias no se traen.', ult && ` La última que tengo de ${nom} es ${fecha(ult.t)}, contra ${ult.riv}. Las que ya están no se repiten.`));
   };
-  pinta(); return h('div.importar', grupo([...Object.entries(SITIOS), ['pgn', 'Fichero PGN']], sitio, v => { sitio = v; if (v !== 'pgn') guardaPerfil({ sitio: v }); pinta(); }, 'De dónde vienen'), dentro, est);
+  pinta(); if (textos) lee(textos.join('\n\n')); return h('div.importar', grupo([...Object.entries(SITIOS), ['pgn', 'Fichero PGN']], sitio, v => { sitio = v; if (v !== 'pgn') guardaPerfil({ sitio: v }); pinta(); }, 'De dónde vienen'), dentro, est);
 }
-export const abreImportar = () => { const v = ventana('Añadir partidas', panelImportar(() => { v.cerrar(); location.hash = '#partidas'; }), { ancho: '620px' }); };
+export const abreImportar = (e, textos) => { const v = ventana('Añadir partidas', panelImportar(() => { v.cerrar(); location.hash = '#partidas'; }, textos), { ancho: '620px' }); };
