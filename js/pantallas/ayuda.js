@@ -7,7 +7,7 @@ import { ejemplo, leyenda, cab } from './comun.js';
 import { abreImportar } from './importar.js';
 import { pide } from './hoy.js';
 import { OFICIAL } from './conexion.js';
-const PADRE = { partida: 'partidas', patron: 'patrones', preguntar: 'analizar' };
+const PADRE = { partida: 'partidas', patron: 'patrones', preguntar: 'analizar', problemas: 'entrenar', adivina: 'entrenar', repertorio: 'patrones' };
 const lista = s => h('dl.haz2', s.haz.map(([a, b]) => h('div', h('dt', a), h('dd', b))));
 const fuera = (href, t) => h('a', { href, target: '_blank', rel: 'noopener' }, t);
 
@@ -32,6 +32,7 @@ const dudas = () => { const web = E.casa === 'web'; return [
   ['Los comentarios me parecen muy básicos, o demasiado técnicos', ['Se escriben para tu nivel, que sale de tu ELO. En ', h('a', { href: '#ajustes' }, 'Ajustes'), ' puedes subirlo o bajarlo.']],
   ['¿Necesito una IA?', web ? ['No. Los errores, los patrones y los ejercicios salen de Stockfish. Sin IA, el entrenador contesta con frases preparadas; con una, puedes conversar libremente. Se conecta en ', h('a', { href: '#ajustes' }, 'Ajustes'), '.'] : 'No tienes que hacer nada: aquí el entrenador usa tu cuenta de Claude. Los errores, los patrones y los ejercicios salen de Stockfish.'],
   web && ['¿Puedo usar mi suscripción de ChatGPT, Claude o Gemini?', ['No se puede enchufar a una web como esta (lo explican ', fuera(OFICIAL.claude, 'Anthropic'), ' y ', fuera(OFICIAL.openai, 'OpenAI'), '), pero sí aprovecharla: en Analizar, «Usar mi suscripción» prepara la pregunta con la posición y tus datos, la pegas en tu chat y traes la respuesta para verla en el tablero.']],
+  ['¿De dónde salen los problemas y las partidas de maestros?', 'De las bases abiertas de Lichess: problemas de partidas reales y retransmisiones de torneos desde 2020. Las estadísticas de aperturas cuentan 183.000 partidas entre jugadores de 2.300 puntos o más. Se descargan la primera vez que las usas y quedan guardadas.'],
   ['¿Me puedo fiar de lo que dice?', 'Las valoraciones y las mejores jugadas son de Stockfish. La IA pone las palabras y puede equivocarse al explicar; por eso las jugadas que cita se comprueban con el motor y la app te avisa si alguna no cuadra. Para poder mirar miles de partidas, el primer análisis es rápido y puede dejarse algún error; cuando tienes una posición delante, el motor la mira mucho más a fondo.'],
   ['He jugado partidas nuevas y no salen', web ? 'En Partidas, «Añadir partidas» y luego «Traer las nuevas». Chess.com puede tardar unas horas en publicar las más recientes.' : 'En Partidas, «Añadir partidas»: descarga el fichero y elígelo ahí mismo. Las que ya estén no se repiten.'],
   ['¿Dónde se guardan mis datos?', E.almacen.tipo === 'claude' ? 'En tu cuenta de Claude, en privado, y los ves en todos tus aparatos.' : ['Solo en este aparato, en el navegador. Si borras sus datos, se pierden. Para llevarlos a otro, guarda una copia en ', h('a', { href: '#ajustes' }, 'Ajustes'), ' y recupérala allí.']],

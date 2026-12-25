@@ -3,7 +3,8 @@ import { E, guardaCharla, guardaPerfil, ficha, nombreMeta, conControl } from './
 import { h, cambia, boton, icono, soloIcono, ventana, avisa, cuantos, recado } from './ui.js';
 import { IA, habla } from './ia/ia.js';
 import { reglas, general, posicion } from './ia/instrucciones.js';
-import { herramientas, Vistas } from './ia/herramientas.js';
+import { herramientas, Vistas, IR } from './ia/herramientas.js';
+import { tema } from './nucleo/temas.js';
 import { sinIA } from './ia/plantillas.js';
 import { citas, comprueba } from './ia/citas.js';
 import { lleva, textoPara } from './ia/llevar.js';
@@ -14,7 +15,7 @@ import { epd } from './nucleo/partida.js';
 import { linea } from './nucleo/texto.js';
 import { jugadasDe } from './nucleo/partida.js';
 
-const HACE = { analizar_posicion: 'Preguntando a Stockfish…', buscar_partidas: 'Buscando en tus partidas…', ver_partida: 'Repasando la partida…', buscar_errores: 'Buscando ejemplos tuyos…', comparar_periodos: 'Comparando tus partidas…', mostrar_tablero: 'Preparando el tablero…', crear_practica: 'Preparando ejercicios…', proponer_meta: 'Pensando una meta…' };
+const HACE = { analizar_posicion: 'Preguntando a Stockfish…', buscar_partidas: 'Buscando en tus partidas…', ver_partida: 'Repasando la partida…', buscar_errores: 'Buscando ejemplos tuyos…', comparar_periodos: 'Comparando tus partidas…', mostrar_tablero: 'Preparando el tablero…', crear_practica: 'Preparando ejercicios…', proponer_meta: 'Pensando una meta…', consultar_maestros: 'Mirando qué juegan los maestros…', ver_repertorio: 'Repasando tu repertorio…', ofrecer_entrenamiento: 'Preparando el entrenamiento…' };
 
 // Texto con **negrita**, listas y jugadas tocables. Nunca se interpreta como HTML.
 export function redacta(texto, cs, alTocar) {
@@ -60,6 +61,7 @@ export class Charla {
   tarjeta(t) {
     if (t.tipo === 'tablero' && this.fija) return h('button.tarjeta.ver', { type: 'button', onclick: () => this.alTocar(t.fen, t.u, t.u.length ? 1 : 0, t.de) }, icono('analizar', 22), h('span', h('b', t.titulo), h('small', 'Verla en el tablero')));
     if (t.tipo === 'tablero') { const host = h('div.mini'), n = h('button.tarjeta.tab', { type: 'button', onclick: () => this.alTocar(t.fen, t.u, 1) }, host, h('span', h('b', t.titulo), h('small', t.u.length ? 'Toca para recorrer la variante' : 'Toca para verlo en grande'))); requestAnimationFrame(() => { if (!host.isConnected) return; const b = new Tablero(host, { blancasAbajo: t.abajo !== 'b', coordenadas: false }); b.pon(t.fen, { animado: false, flechas: t.u[0] ? [{ u: t.u[0], t: 'info' }] : [] }); this.tabs.push(b); }); return n; }
+    if (t.tipo === 'ir' && IR[t.cual]) { const [href, ic, n, d] = IR[t.cual], q = t.tema && tema(t.tema); return h('a.tarjeta', { href: q ? `#problemas-${q.id}` : href }, icono(ic, 28), h('span', h('b', q ? `Problemas: ${q.nombre.toLowerCase()}` : n), h('small', q ? q.que : d))); }
     if (t.tipo === 'practica' && t.ids.length) return h('button.tarjeta', { type: 'button', onclick: () => { recado.setItem('serie', JSON.stringify(t)); location.hash = '#entrenar-serie'; } }, icono('entrenar', 28), h('span', h('b', `Practicar: ${t.titulo}`), h('small', `${cuantos(t.ids.length, 'posición', 'posiciones')} de tus partidas`)));
     if (t.tipo === 'meta') { const ya = () => (E.perfil.metas ?? []).some(m => m.tipo === t.meta.tipo && m.valor === t.meta.valor), b = boton(ya() ? 'Meta fijada' : 'Fijar esta meta', () => { guardaPerfil({ metas: [...(E.perfil.metas ?? []).filter(m => m.tipo !== t.meta.tipo), { ...conControl(t.meta), desde: Date.now() }] }); b.disabled = true; b.lastChild.textContent = 'Meta fijada'; avisa('Meta fijada. La seguirás viendo en Hoy.'); }, 'peq', 'ok', { disabled: ya() }); return h('div.tarjeta', icono('bandera', 28), h('span', h('b', nombreMeta(t.meta)), h('small', 'Cuenta desde que la aceptes')), b); }
     return null;

@@ -62,6 +62,16 @@ export function planReloj(rj) {
   const a = rj.curva.find(c => c.jugada === 20), k = rj.control; if (!a || !k || a.yo >= a.rival - k.b / 24) return null;
   const valor = Math.max(5, Math.round(Math.min(a.rival, a.yo + k.b / 8) / 5) * 5), t = 2 * (k.b + 20 * k.inc - valor) / 20; return { valor, tope: Math.max(2, t > 20 ? Math.round(t / 5) * 5 : Math.round(t)), tu: Math.round(a.yo), rival: Math.round(a.rival), b: k.b, inc: k.inc };
 }
+// Partidas que tenías ganadas y no ganaste: el último momento en que te tocaba, ibas claramente mejor y aún te quedaba reloj para jugar.
+// Sin reloj en la partida se propone un minuto. `s` y `sr` son los segundos tuyos y del rival; `quedan`, las medias jugadas que duró después.
+export const VENTAJA = 85, MINIMO = 8;
+export function escapadas(fs) {
+  const o = []; for (const f of fs) { if (f.r === 1) continue; const con = f.ck && f.b;
+    for (let k = f.wp.length - 2; k > 14; k--) { if ((k % 2 === 0) !== (f.c === 'w') || f.wp[k] == null) continue; const v = f.c === 'w' ? f.wp[k] : 100 - f.wp[k]; if (v < VENTAJA) continue; const s = con ? f.ck[k - 2] / 10 : 60; if (!(s >= MINIMO)) continue; o.push({ f, k, v, s, sr: con ? Math.max(MINIMO, f.ck[k - 1] / 10) : 60, inc: con ? f.inc : 1, quedan: f.wp.length - 1 - k, tiempo: f.r === 0 && f.fin === 'outoftime' }); break; } }
+  return o;
+}
+// De cada 100 partidas en las que llegas a ir ganando, cuántas ganas.
+export function remata(fs) { const g = fs.filter(f => f.wp.some((w, i) => i > 14 && w != null && (f.c === 'w' ? w : 100 - w) >= VENTAJA)); return { n: g.length, gana: g.filter(f => f.r === 1).length, tiempo: g.filter(f => f.r === 0 && f.fin === 'outoftime').length }; }
 // Posiciones de apertura a las que llegas varias veces y en las que repites una jugada floja.
 export function habitos(fs, { minimo = 3, umbral = 5, tope = 24 } = {}) {
   const m = new Map();
