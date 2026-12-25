@@ -1,0 +1,18 @@
+// Juega posiciones de «Remata contra el reloj» con Stockfish en el lugar de la persona. Necesita partidas: URL_APP=http://127.0.0.1:8202/privado/
+const { abre } = require('./base.cjs'); let mal = 0; const di = (ok, t) => { if (!ok) mal++; console.log(ok ? '  bien' : '  MAL', t); };
+// Lee el tablero de la pantalla, pregunta al motor y hace clic en la jugada.
+exports.juega = async (p, { hasta = 60, malas = false } = {}) => { let n = 0;
+  while (n < hasta && !(await p.locator('.fallo .nota').count())) {
+    const u = await p.evaluate(async malas => { const { mira } = await import(new URL('js/motor.js', document.baseURI)), { Chess } = await import(new URL('lib/ajedrez.js', document.baseURI)), fen = document.querySelector('.revision .tablero').dataset.fen, yo = document.querySelectorAll('.jugador')[1].querySelector('.color').classList.contains('bl') ? 'w' : 'b'; if (fen.split(' ')[1] !== yo) return null; const l = new Chess(fen).moves({ verbose: true }).map(x => x.lan); if (!l.length) return null; if (malas) return l[Math.floor(Math.random() * l.length)]; return (await mira(fen, { nodos: 60000 }))[0].pv[0]; }, malas);
+    if (!u) { await p.waitForTimeout(120); continue; }
+    const r = await p.locator('.revision .tablero').first().boundingBox(), abajo = await p.locator('.jugador').nth(1).locator('.color.bl').count(), s = r.width / 8, xy = c => { const f = 'abcdefgh'.indexOf(c[0]), k = +c[1] - 1; return abajo ? [r.x + s * (f + .5), r.y + s * (7 - k + .5)] : [r.x + s * (7 - f + .5), r.y + s * (k + .5)]; };
+    await p.mouse.click(...xy(u.slice(0, 2))); await p.mouse.click(...xy(u.slice(2, 4))); if (u[4]) { await p.waitForTimeout(250); await p.locator('.promotion-dialog [data-piece$="q"], .promotion-dialog-button').first().click({ force: true }).catch(() => {}); } n++; await p.waitForTimeout(150);
+  } return n; };
+if (require.main === module) (async () => {
+  const p = await abre({ w: +(process.argv[2] ?? 1280), h: +(process.argv[3] ?? 860) }); await p.va('#entrenar-remate'); di((await p.txt('.cifras')).join().includes('ibas ganando'), 'dice cuántas partidas ganadas conviertes');
+  await p.click('text=Empezar una serie'); await p.waitForTimeout(400); const nota = (await p.txt('.nota')).join().replace(/\s+/g, ' '); di(/Tendrás [\d,]+ s y tu rival/.test(nota), nota.slice(0, 150));
+  await p.click('.col2 button:has-text("Empezar")'); await p.waitForTimeout(700); const t = await p.txt('time'); di(t.length === 2, `relojes en marcha: ${t.join(' y ')}`); di(!(await p.locator('text=Pista').count()), 'sin pistas ni deshacer');
+  const n = await exports.juega(p); await p.waitForFunction(() => !/Mirando qué/.test(document.querySelector('.fallo').textContent), null, { timeout: 20000 }); const fin = (await p.txt('.fallo')).join().replace(/\s+/g, ' '); di(/Rematada|escapado/.test(fin), `${n} jugadas: ${fin}`); await p.screenshot({ path: process.env.FOTO ?? '/dev/null', type: 'png' }).catch(() => {});
+  await p.click('text=Siguiente'); await p.waitForTimeout(400); di((await p.txt('.revision .cab')).join().includes('2 de'), 'pasa a la siguiente'); await p.click('text=Salir'); await p.waitForTimeout(500); di((await p.txt('h1')).join() === 'Entrenar', 'se puede salir'); await p.va('#entrenar-remate'); di(/de 1/.test((await p.txt('.cifras')).join()), 'apunta el resultado'); await p.waitForTimeout(900); await p.reload(); await p.waitForSelector('#app h1'); await p.va('#entrenar-remate'); di(/de 1/.test((await p.txt('.cifras')).join()), 'y lo recuerda al volver');
+  await p.context().browser().close(); console.log(mal ? `${mal} fallos` : 'Todo bien'); process.exit(mal ? 1 : 0);
+})().catch(e => { console.log('FALLO', e.message.slice(0, 500)); process.exit(1); });

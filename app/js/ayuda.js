@@ -1,7 +1,7 @@
 // Los textos de la ayuda. Los usan la guía, el «?» de cada pantalla y la IA cuando le preguntan cómo funciona la app: así dicen todos lo mismo.
 import { E } from './estado.js';
 const web = E.casa === 'web';
-export const QUE_ES = 'Maestro de Ajedrez busca en tus partidas los errores que repites, te enseña la jugada que había que hacer y te ayuda a no volver a caer. No es un rival más ni un curso: aprendes con tus propias posiciones.';
+export const QUE_ES = 'Maestro de Ajedrez busca en tus partidas los errores que repites, te enseña la jugada que había que hacer y te ayuda a no volver a caer. No es un curso: aprendes sobre todo con tus propias posiciones.';
 // k: pantalla e icono; que: para qué sirve; haz: [lo que quieres, cómo se hace].
 export const SECCIONES = [
   { k: 'hoy', t: 'Hoy', que: 'De un vistazo, qué falla en tus partidas más recientes.', haz: [
@@ -16,13 +16,17 @@ export const SECCIONES = [
     ['Entender un tipo de error', 'Tócalo para ver qué tienen en común esas veces, tus ejemplos más caros y cómo evitarlo.'],
     ['Mirar otra época', 'Arriba eliges todo el historial, las últimas partidas, un año o un solo ritmo.'],
     ['Compararte', '«Seis capacidades» te mide con tus rivales de esas mismas partidas: 50 es igual que ellos, y más es mejor.'],
-    ['Revisar tus aperturas', 'Al final salen las jugadas flojas que repites en la apertura, comprobadas con calma por el motor, y la que va mejor.']] },
-  { k: 'entrenar', t: 'Entrenar', que: 'Ejercicios sacados de tus partidas. Los que fallas vuelven pronto; los que aciertas, cada vez más tarde.', haz: [
+    ['Revisar tus aperturas', 'Al final salen las jugadas flojas que repites en la apertura, comprobadas con calma por el motor, y la que va mejor.'],
+    ['Compararte con los maestros', '«Tu repertorio» enseña cómo puntúas en cada apertura y en qué jugada te apartas de lo que hacen los maestros. En el explorador tocas una jugada y ves qué se juega después, cómo acaban esas partidas y cuáles son las tuyas.']] },
+  { k: 'entrenar', t: 'Entrenar', que: 'Ejercicios elegidos por lo que falla en tus partidas. Los que fallas vuelven pronto; los que aciertas, cada vez más tarde.', haz: [
     ['Repite tus errores', 'Encuentra la jugada que se te escapó. Puedes pedir una pista, y vale cualquier jugada casi tan buena como la mejor.'],
+    ['Remata contra el reloj', 'Vuelves a posiciones que tenías ganadas y se te escaparon, con los segundos que te quedaban, y las juegas hasta el final contra un rival del mismo nivel. La app apunta cuántas rematas. Puedes empezar con el doble de tiempo.'],
+    ['Problemas a tu medida', 'Casi 38.000 posiciones de partidas de otras personas. La mezcla sale de tus errores y la dificultad se ajusta a cómo te va. También puedes elegir un tema.'],
     ['¿Segura o no?', 'Decides en 8 segundos si una jugada se puede hacer. El reloj se puede quitar.'],
     ['Tus aperturas', 'Cambia por la buena esa jugada floja que haces por costumbre.'],
-    ['Remata la ventaja', 'Juega contra la máquina desde posiciones que tenías ganadas y se te escaparon.']] },
-  { k: 'jugar', t: 'Jugar', que: 'Una partida completa contra la máquina, con diez niveles y el reloj que elijas.', haz: [
+    ['Adivina la jugada', 'Recorres una partida de maestros de tus aperturas en el lado del que ganó. Propones cada jugada, la comparas con la suya y ves la diferencia.']] },
+  { k: 'jugar', t: 'Jugar', que: 'Una partida completa contra un rival de tu nivel, con el reloj que elijas.', haz: [
+    ['Elegir rival', '«Una persona» juega como alguien de entre 1.100 y 1.900 puntos de Lichess: ve lo que esa persona vería y falla donde fallaría. «La máquina» es Stockfish, con diez niveles.'],
     ['Que te avise', 'Con «Avísame si me equivoco», si una jugada te cuesta 10 puntos o más te lo explica y puedes rectificar.'],
     ['Pedir ayuda', '«Pista» te orienta y «Deshacer» vuelve atrás.'],
     ['Repasarla después', 'Al acabar se analiza y se queda en Partidas, pero no cuenta en tus patrones.']] },

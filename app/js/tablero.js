@@ -12,7 +12,7 @@ export class Tablero {
     host.setAttribute('role', 'img'); this.host = host; this.fen = '';
   }
   pon(fen, { ultima, animado = true, flechas = [], casillas = [] } = {}) {
-    if (!this.b.view) return; const g = cargar(fen); this.fen = fen; this.b.setPosition(fen, animado && !document.hidden); this.b.removeMarkers(); this.b.removeArrows();
+    if (!this.b.view) return; const g = cargar(fen); this.fen = this.host.dataset.fen = fen; this.b.setPosition(fen, animado && !document.hidden); this.b.removeMarkers(); this.b.removeArrows();
     if (ultima) { this.b.addMarker(ULTIMA, ultima.slice(0, 2)); this.b.addMarker(ULTIMA, ultima.slice(2, 4)); }
     if (g?.inCheck()) { const k = g.board().flat().find(p => p?.type === 'k' && p.color === g.turn()); this.b.addMarker(JAQUE, k.square); }
     casillas.forEach(c => this.b.addMarker(MAL, c)); this.flechas(flechas);

@@ -18,9 +18,9 @@ Maestro de Ajedrez mira todas tus partidas juntas y responde a tres preguntas:
 
 - **¿Qué hago mal una y otra vez?** Agrupa tus errores por tipo y los ordena por lo que te cuestan.
 - **¿Por qué era mala esa jugada?** Te lo explica con palabras, delante del tablero, con el castigo y la jugada correcta.
-- **¿Cómo dejo de hacerlo?** Te prepara ejercicios con tus propias posiciones y comprueba si el error va a menos.
+- **¿Cómo dejo de hacerlo?** Te prepara ejercicios con tus propias posiciones, y problemas elegidos por lo que más te cuesta, y comprueba si el error va a menos.
 
-No es un rival más ni un curso de aperturas. Es para quien ya juega y quiere mejorar con sus propias partidas, sea cual sea su nivel: los comentarios se ajustan a tu ELO.
+Es para quien ya juega y quiere mejorar con sus propias partidas, sea cual sea su nivel: los comentarios se ajustan a tu ELO.
 
 ## Qué puedes hacer
 
@@ -28,9 +28,9 @@ No es un rival más ni un curso de aperturas. Es para quien ya juega y quiere me
 | --- | --- |
 | **Hoy** | Ver el error que más se repite en tus últimas partidas, si va a más o a menos, y tus metas. |
 | **Partidas** | Traer tu historial y repasar cada partida: curva, relojes y tus errores del más caro al más barato. |
-| **Patrones** | Entender qué tienen en común tus errores, cómo evolucionas, cómo usas el reloj y en qué aperturas repites una jugada floja. |
-| **Entrenar** | Repetir tus errores con repaso espaciado, decidir deprisa si una jugada es segura, corregir tus aperturas y rematar ventajas que se te escaparon. |
-| **Jugar** | Jugar contra la máquina, con diez niveles, reloj, pistas y aviso cuando te equivocas. |
+| **Patrones** | Entender qué tienen en común tus errores, cómo evolucionas, cómo usas el reloj y en qué aperturas repites una jugada floja. «Tu repertorio» las compara con lo que juegan los maestros. |
+| **Entrenar** | Repetir tus errores con repaso espaciado, rematar contra el reloj las posiciones ganadas que se te escaparon, resolver problemas a tu medida, decidir deprisa si una jugada es segura, corregir tus aperturas y adivinar las jugadas de los maestros. |
+| **Jugar** | Jugar contra un rival que se equivoca como una persona de tu nivel (Maia) o contra la máquina, con reloj, pistas y aviso cuando te equivocas. |
 | **Analizar** | Conversar con un entrenador con el tablero siempre a la vista. Las jugadas que cita se tocan y se ven en el tablero. |
 
 ![Pantalla Analizar: el tablero con el error y, al lado, la conversación con el entrenador](docs/analizar.png)
@@ -79,6 +79,8 @@ python3 -m http.server 8202 -d dist/web
 - `app/js/ia/`: herramientas de la IA, instrucciones, respuestas sin IA y comprobación de las jugadas citadas.
 - `app/js/pantallas/`: una por sección. `app/js/visor.js` es el tablero con mandos y `app/js/ayuda.js`, los textos de la ayuda.
 - `app/lib/`: bibliotecas. Solo se regeneran al actualizarlas, con `npm install` y `node construir.mjs`.
+- `app/maia/`, `app/problemas/` y `app/maestros/`: las redes que juegan como personas, los problemas y la base de maestros. Van comprimidos y solo se descargan al usarlos.
+- `herramientas/`: los programas que preparan esos datos a partir de las bases abiertas de Lichess.
 - `web/`: lo que solo necesita la versión instalable.
 - `pruebas/`: recorridos en un navegador real, con Playwright. Usan partidas históricas y respuestas imitadas de los sitios y de las IA, así que no gastan nada.
 - `publicar.mjs`: sube `dist/web` a la rama `gh-pages`.
@@ -89,4 +91,4 @@ Un error cuenta cuando una jugada pierde 10 puntos o más de probabilidad de gan
 
 ## Licencia
 
-[GPL 3 o posterior](LICENSE), porque usa Stockfish.js y chess-tactics. Las licencias de todas las bibliotecas están en [`app/lib/LICENCIAS.txt`](app/lib/LICENCIAS.txt). No está afiliada a Lichess, Chess.com, Anthropic, OpenAI, Google ni OpenRouter.
+[GPL 3 o posterior](LICENSE), porque usa Stockfish.js, chess-tactics y Maia. Los problemas y los nombres de aperturas son de [Lichess](https://database.lichess.org) (CC0). El árbol y las partidas de maestros salen de sus retransmisiones y conservan su licencia, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). El detalle de todas las licencias está en [`app/lib/LICENCIAS.txt`](app/lib/LICENCIAS.txt). No está afiliada a Lichess, Chess.com, Anthropic, OpenAI, Google ni OpenRouter.

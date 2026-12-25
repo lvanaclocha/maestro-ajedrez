@@ -1,6 +1,9 @@
 import { h, cambia, boton, num, cuantos, fecha, recado } from '../ui.js';
 import { E, oye, deVerdad, todas, comparado, recuerda, pendientes, estadoMeta, nombreMeta, guardaPerfil } from '../estado.js';
-import { familia, reloj, planReloj, resumen } from '../nucleo/estadisticas.js';
+import { familia, reloj, planReloj, resumen, remata } from '../nucleo/estadisticas.js';
+import { tema } from '../nucleo/temas.js';
+import { ganadas } from './remate.js';
+import { tuyos } from './problemas.js';
 import { detalle } from '../nucleo/partida.js';
 import { Tablero } from '../tablero.js';
 import { filaPartida, avance } from './comun.js';
@@ -26,11 +29,17 @@ export function hoy(host) {
     h('div.in.pag', av, E.falloDatos && h('p.ojo', E.falloDatos),
       h('div.dos', h('section', h('h2', 'Qué sigues repitiendo'), h('p.tenue', antes.length ? `Errores por cada 100 jugadas: ahora y en las ${num(antes.length)} partidas anteriores.` : 'Errores por cada 100 jugadas. Con más partidas verás si van a más o a menos.'), h('div.evo', c.familias.filter(x => x.n || x.nAntes).map(x => h('a.evo1.' + (x.cambio === 'más' ? 'sube' : x.cambio === 'menos' ? 'baja' : 'igual'), { href: `#patron-${x.id}` }, h('span', familia(x.id).titulo), h('em', antes.length > 0 && [num(x.antes, 1), ' → '], h('b', num(x.por100, 1))), antes.length > 0 && h('small', cambioTxt(x)))))),
         h('section', h('h2', 'Pregunta a tu entrenador'), h('div.chips', ['Céntrate en mis últimas partidas: ¿qué errores sigo repitiendo?', '¿Cómo mejoro? Dime por dónde empezar', '¿Qué me pasa con el reloj?'].map(t => h('button.chip', { type: 'button', onclick: () => pide(t) }, t))),
-          h('h2.sep', 'Tus metas'), metas(pinta), h('h2.sep', 'Práctica'), h('p', p.toca ? `Hoy te tocan ${cuantos(p.toca, 'repaso')}.` : p.length ? `Hay ${num(p.length)} posiciones tuyas preparadas para practicar.` : 'Cuando haya errores analizados, aquí saldrán tus ejercicios.'), p.length > 0 && h('a.boton', { href: '#entrenar' }, icono('entrenar', 20), 'Empezar'))),
+          h('h2.sep', 'Tus metas'), metas(pinta), h('h2.sep', 'Qué entrenar hoy'), entreno(p))),
       h('section', h('h2', 'Últimas partidas'), h('div.lista', E.fichas.slice(0, 6).map(filaPartida)), h('a.mas', { href: '#partidas' }, `Ver las ${num(E.fichas.length)}`))));
     if (peor) requestAnimationFrame(() => { if (!caja.isConnected) return; const b = new Tablero(caja, { blancasAbajo: peor.f.c === 'w', coordenadas: false }); b.pon(d.j.antes, { animado: false, flechas: [{ u: d.j.uci, t: 'mal' }, { u: peor.e.mv.split(' ')[0], t: 'bien' }] }); tabs.push(b); }); host.av = av;
   };
   pinta(); const f = [oye('fichas', pinta), oye('avance', () => host.av?.pinta()), oye('cola', () => host.av?.pinta())]; return () => { f.forEach(x => x()); tabs.forEach(t => t.soltar()); };
+}
+// Tres entrenamientos, con el que más puntos puede darte primero.
+function entreno(p) {
+  const ult = deVerdad().slice(0, 100), r = remata(ult), t = tuyos().slice(0, 2).map(x => tema(x.id).nombre.toLowerCase()), l = [];
+  const re = r.tiempo >= 3 && ganadas().length && ['#entrenar-remate', 'reloj', 'Remata contra el reloj', `En tus últimas ${num(ult.length)} partidas, ${num(r.tiempo)} en las que ibas ganando se fueron por tiempo.`], rep = p.length && ['#entrenar-repaso', 'entrenar', 'Repite tus errores', p.toca ? `Hoy te tocan ${cuantos(p.toca, 'repaso')}.` : `Hay ${num(p.length)} posiciones tuyas preparadas.`], pr = ['#problemas', 'pieza', 'Problemas a tu medida', t.length ? `De ${t.join(' y ')}, que es lo que más te cuesta.` : 'A tu nivel.'];
+  l.push(...[re, rep, pr].filter(Boolean)); return h('div.entreno', l.map(([href, ic, n, d]) => h('a.tarjeta', { href }, icono(ic, 28), h('span', h('b', n), h('small', d)))));
 }
 function metas(repinta) {
   const l = E.perfil.metas ?? []; if (!l.length) { const pl = recuerda('planReloj', () => planReloj(reloj(todas()))), m = pl ? { tipo: 'reloj20', valor: pl.valor, b: pl.b, inc: pl.inc } : { tipo: 'errores', valor: Math.max(.5, Math.round(resumen(deVerdad().slice(0, 100)).por100 * 8.5) / 10) }; return h('div', h('p', pl ? `No tienes ninguna. Una buena para empezar: llegar a la jugada 20 con más tiempo. Ahora llegas con ${num(pl.tu)} segundos y tus rivales con ${num(pl.rival)}.` : 'No tienes ninguna. Una buena para empezar: bajar un poco tus errores.'), boton(pl ? `Fijar ${num(pl.valor)} segundos en la jugada 20` : `Fijar un máximo de ${num(m.valor, 1)} errores por cada 100 jugadas`, () => { guardaPerfil({ metas: [{ ...m, desde: Date.now() }] }); repinta(); }, 'peq', 'bandera')); }

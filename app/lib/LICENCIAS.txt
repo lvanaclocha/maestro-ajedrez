@@ -364,3 +364,11 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+======================================================================
+Datos incluidos
+======================================================================
+app/maia: redes Maia-1 (1100 a 1900), de Reid McIlroy-Young, Siddhartha Sen, Jon Kleinberg y Ashton Anderson. https://github.com/CSSLab/maia-chess (GPL-3.0). Cambiadas de formato para ejecutarlas en el navegador.
+app/problemas: seleccion de la base de problemas de Lichess. https://database.lichess.org (CC0).
+app/maestros/nombres.txt: nombres de aperturas. https://github.com/lichess-org/chess-openings (CC0).
+app/maestros, lo demas: arbol de aperturas y partidas sacados de las retransmisiones de Lichess. https://database.lichess.org/#broadcasts (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/). Filtradas por nivel y resumidas; estos ficheros se comparten con esa misma licencia.

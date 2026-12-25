@@ -2,7 +2,7 @@ import { h, cambia, boton, num, cuantos, icono, recado } from '../ui.js';
 import { E, pendientes, apuntaRepaso, cartaId, deVerdad, elegidas } from '../estado.js';
 import { familia, erroresDe } from '../nucleo/estadisticas.js';
 import { FAMILIAS } from '../nucleo/consejos.js';
-import { detalle, juzgarJugada, jugadasDe } from '../nucleo/partida.js';
+import { detalle, juzgarJugada } from '../nucleo/partida.js';
 import { cargar } from '../nucleo/tablero.js';
 import { san, linea } from '../nucleo/texto.js';
 import { victoria } from '../nucleo/uci.js';
@@ -11,27 +11,28 @@ import { Charla } from '../charla.js';
 import { mira } from '../motor.js';
 import { flojas } from '../aperturas.js';
 import { segun } from '../nucleo/nivel.js';
-import { cab } from './comun.js';
+import { cab, marco, acaba, mezcla } from './comun.js';
+import { remate, ganadas, balance } from './remate.js';
+import { nivel, tuyos } from './problemas.js';
+import { tema } from '../nucleo/temas.js';
 
-const mezcla = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export function entrenar(host, [que]) {
   if (que === 'serie') { let s; try { s = JSON.parse(recado.getItem('serie')); } catch { /* sin serie guardada */ } if (s?.ids?.length) return sesion(host, pendientes({ ids: s.ids }).sort((a, b) => s.ids.indexOf(cartaId(a.f, a.e)) - s.ids.indexOf(cartaId(b.f, b.e))), { titulo: s.titulo }); }
-  if (que === 'segura') return segura(host); if (que === 'aperturas') return aperturas(host);
+  if (que === 'remate') return remate(host); if (que === 'segura') return segura(host); if (que === 'aperturas') return aperturas(host);
   const fam = familia(que); if (fam || que === 'repaso') return sesion(host, pendientes({ familia: fam?.id }).slice(0, 10), { titulo: fam?.titulo ?? 'Repite tus errores' });
-  const p = pendientes(), conv = porRematar(), hechas = Object.values(E.repaso), hoy = hechas.filter(c => new Date(c.u).toDateString() === new Date().toDateString()).length, sabidas = hechas.filter(c => c.n >= 3).length, por = FAMILIAS.map(f => [f, pendientes({ familia: f.id }).length]).filter(x => x[1]);
-  const ap = flojas(deVerdad());
+  const p = pendientes(), conv = ganadas().length, bal = balance(), hechas = Object.values(E.repaso), hoy = hechas.filter(c => new Date(c.u).toDateString() === new Date().toDateString()).length, sabidas = hechas.filter(c => c.n >= 3).length, por = FAMILIAS.map(f => [f, pendientes({ familia: f.id }).length]).filter(x => x[1]);
+  const ap = flojas(deVerdad()), niv = nivel();
   const modo = (href, ic, t, d, off) => h('a.modo1' + (off ? '.off' : ''), off ? { 'aria-disabled': 'true' } : { href }, icono(ic, 34), h('span', h('b', t), h('span', d)));
-  cambia(host, h('div.in.pag', cab('Entrenar', hechas.length ? `${cuantos(hoy, 'ejercicio')} hoy, ${cuantos(sabidas, 'posición aprendida', 'posiciones aprendidas')}. Las que fallas vuelven pronto; las que aciertas, cada vez más tarde.` : 'Con posiciones de tus partidas. Las que fallas vuelven pronto; las que aciertas, cada vez más tarde.'),
-    h('div.modos', modo('#entrenar-repaso', 'entrenar', 'Repite tus errores', p.length ? `Encuentra la jugada que se te escapó. ${p.toca ? `Hoy te tocan ${num(p.toca)}.` : `Hay ${num(p.length)} preparadas.`}` : 'Necesita partidas analizadas.', !p.length), modo('#entrenar-segura', 'ok', '¿Segura o no?', 'Te enseño una jugada y decides, en 8 segundos, si se puede hacer. Entrena justo lo que se te escapa con prisa.', !p.length), modo('#entrenar-aperturas', 'partidas', 'Tus aperturas', ap.seguras.length ? 'Cambia las jugadas flojas que repites por la buena.' : ap.quedan ? 'Se preparan solas la primera vez que abres Patrones.' : 'No repites ninguna jugada floja.', !ap.seguras.length), modo('#entrenar-remate', 'jugar', 'Remata la ventaja', conv.length ? `Juega contra la máquina desde ${num(conv.length)} posiciones que tenías ganadas y se te escaparon.` : 'No hay partidas ganadas que se te hayan escapado.', !conv.length)),
+  cambia(host, h('div.in.pag', cab('Entrenar', hechas.length ? `${cuantos(hoy, 'ejercicio')} hoy, ${cuantos(sabidas, 'posición aprendida', 'posiciones aprendidas')}. Las que fallas vuelven pronto; las que aciertas, cada vez más tarde.` : 'Las posiciones que fallas vuelven pronto; las que aciertas, cada vez más tarde.'),
+    h('div.modos',
+      modo('#entrenar-repaso', 'entrenar', 'Repite tus errores', p.length ? `Encuentra la jugada que se te escapó. ${p.toca ? `Hoy te tocan ${num(p.toca)}.` : `Hay ${num(p.length)} preparadas.`}` : 'Necesita partidas analizadas.', !p.length),
+      modo('#entrenar-remate', 'reloj', 'Remata contra el reloj', conv ? `Posiciones que tenías ganadas y se te escaparon, con los segundos que te quedaban. ${bal.n ? `Llevas ${num(bal.ok)} de ${num(bal.n)}.` : `Hay ${num(conv)}.`}` : 'No hay partidas ganadas que se te hayan escapado.', !conv),
+      modo('#problemas', 'pieza', 'Problemas a tu medida', `De partidas de otros, elegidos por lo que más te cuesta${tuyos().length ? `: ${tuyos().slice(0, 2).map(x => tema(x.id).nombre.toLowerCase()).join(' y ')}` : ''}.${niv.n ? ` Tu nivel es ${num(niv.r)}.` : ''}`),
+      modo('#entrenar-segura', 'ok', '¿Segura o no?', 'Te enseño una jugada y decides, en 8 segundos, si se puede hacer. Entrena justo lo que se te escapa con prisa.', !p.length),
+      modo('#entrenar-aperturas', 'partidas', 'Tus aperturas', ap.seguras.length ? 'Cambia las jugadas flojas que repites por la buena.' : ap.quedan ? 'Se preparan solas la primera vez que abres Patrones.' : 'No repites ninguna jugada floja.', !ap.seguras.length),
+      modo('#adivina', 'libro', 'Adivina la jugada', `Partidas de maestros con tus aperturas: propones la jugada y la comparas con la suya.${Object.keys(E.perfil.adivina ?? {}).length ? ` Llevas ${num(Object.keys(E.perfil.adivina).length)}.` : ''}`)),
     por.length > 0 && h('section', h('h2', 'Solo un tipo de error'), h('div.chips', por.map(([f, n]) => h('a.chip', { href: `#entrenar-${f.id}` }, `${f.titulo} (${num(n)})`))))));
-  if (que === 'remate' && conv.length) { const x = conv[Math.floor(Math.random() * Math.min(20, conv.length))]; recado.setItem('jugar', JSON.stringify({ fen: x.fen, color: x.f.c, titulo: `Tenías el ${x.v} % contra ${x.f.riv}. Remátala.` })); location.replace('#jugar'); }
 }
-// Posiciones con mucha ventaja en partidas que no acabaste ganando.
-function porRematar() { return deVerdad().filter(f => f.r < 1).map(f => { const v = i => f.c === 'w' ? f.wp[i] : 100 - f.wp[i]; let m = 0, i = 0; f.wp.forEach((w, k) => { if (k > 14 && k < f.wp.length - 1 && (k % 2 === 0) === (f.c === 'w') && w != null && v(k) > m) { m = v(k); i = k; } }); return m >= 82 && m < 100 ? { f, v: m, get fen() { return jugadasDe(f)[i].antes; } } : null; }).filter(Boolean); }
-
-const marco = (titulo, sub) => { const izq = h('div.col1'), der = h('div.col2'), pr = h('p.tenue'); return { izq, der, pr, nodo: h('div.in.revision', h('header.cab', h('div', h('h1', titulo), pr), h('a.boton.peq', { href: '#entrenar' }, 'Salir')), h('div.rev2', izq, der)), sub }; };
-const acaba = (host, bien, total, otra) => cambia(host, h('div.in.pag.acaba', h('h1', bien === total ? 'Todas bien' : `${num(bien)} de ${num(total)}`), h('p', bien === total ? 'Volverán dentro de unos días, para que no se te olviden.' : 'Las que has fallado volverán en la próxima sesión.'), h('div.fila', boton('Otra serie', otra, 'fuerte'), h('a.boton', { href: '#entrenar' }, 'Volver'))));
-
 // Encontrar la jugada: vale cualquiera que casi no pierda respecto a la mejor.
 function sesion(host, l, { titulo }) {
   if (!l.length) { cambia(host, h('div.in.pag', cab(titulo), h('p', 'No hay posiciones de este tipo por practicar ahora.'), h('a.boton', { href: '#entrenar' }, 'Volver'))); return; }
