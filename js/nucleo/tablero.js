@@ -23,7 +23,7 @@ export function jugar(fen, pv, max = 8) {
     if (js.length >= max && !m.captured) break;
     js.push(m);
   }
-  let n = js.length; while (n > 1 && js[n - 1].captured && n === (pv ?? []).length) n--;
+  let n = js.length; if (!g.isCheckmate()) while (n > 1 && js[n - 1].captured && n === (pv ?? []).length) n--;
   return { jugadas: js.slice(0, n), delta: n ? material(js[n - 1].after, yo) - ini : 0, mate: n === js.length && g.isCheckmate() };
 }
 

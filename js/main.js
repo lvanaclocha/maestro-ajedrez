@@ -2,19 +2,20 @@
 import { h, cambia, icono, avisa } from './ui.js';
 import { E, cargar, oye } from './estado.js';
 import { prepara } from './ia/ia.js';
-import { arranca } from './cola.js';
+import { arranca, retoma } from './cola.js';
 import { hoy } from './pantallas/hoy.js';
 import { partidas } from './pantallas/partidas.js';
 import { partida } from './pantallas/partida.js';
 import { patrones, patron } from './pantallas/patrones.js';
 import { entrenar } from './pantallas/entrenar.js';
 import { jugar } from './pantallas/jugar.js';
-import { preguntar } from './pantallas/preguntar.js';
+import { analizar } from './pantallas/analizar.js';
 import { ajustes } from './pantallas/ajustes.js';
+import { vueltaDeOpenRouter } from './pantallas/conexion.js';
 
-const RUTAS = { hoy, partidas, partida, patrones, patron, entrenar, jugar, preguntar, ajustes }, PADRE = { partida: 'partidas', patron: 'patrones' };
-const NAV = [['hoy', 'Hoy'], ['partidas', 'Partidas'], ['patrones', 'Patrones'], ['entrenar', 'Entrenar'], ['jugar', 'Jugar'], ['preguntar', 'Hablar']];
-const app = document.getElementById('app'), nav = document.querySelector('.barra-nav'); document.querySelector('.ajus').append(icono('ajustes'));
+const RUTAS = { hoy, partidas, partida, patrones, patron, entrenar, jugar, analizar, preguntar: analizar, ajustes }, PADRE = { partida: 'partidas', patron: 'patrones', preguntar: 'analizar' };
+const NAV = [['hoy', 'Hoy'], ['partidas', 'Partidas'], ['patrones', 'Patrones'], ['entrenar', 'Entrenar'], ['jugar', 'Jugar'], ['analizar', 'Analizar']];
+document.body.classList.add(E.casa); const app = document.getElementById('app'), nav = document.querySelector('.barra-nav'); document.querySelector('.ajus').append(icono('ajustes'));
 nav.append(...NAV.map(([k, t]) => h('a', { href: '#' + k, 'data-k': k }, icono(k, 24), h('span', t))));
 let suelta;
 function ve() {
@@ -26,7 +27,7 @@ addEventListener('hashchange', ve); oye('aviso', avisa); oye('cola', x => { if (
 // Cuando llega una versión nueva con la página abierta, se conserva lo que estabas escribiendo.
 window.claude?.hot?.snapshot?.(() => ({ borrador: document.getElementById('pregunta')?.value ?? '' }));
 async function empieza(antes) {
-  await cargar(); ve(); prepara(); if (E.cola.length) arranca(); const c = document.getElementById('pregunta'); if (c && antes?.borrador) c.value = antes.borrador;
+  await cargar(); await vueltaDeOpenRouter(); ve(); prepara(); arranca(); retoma(); const c = document.getElementById('pregunta'); if (c && antes?.borrador) c.value = antes.borrador;
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(empieza) : await empieza(window.claude?.hot?.data);
 if (E.casa === 'web' && 'serviceWorker' in navigator && document.querySelector('link[rel=manifest]')) navigator.serviceWorker.register('sw.js').catch(e => console.warn('sin conexión no disponible', e));

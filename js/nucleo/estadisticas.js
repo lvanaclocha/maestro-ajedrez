@@ -63,11 +63,30 @@ export function planReloj(rj) {
   const valor = Math.max(5, Math.round(Math.min(a.rival, a.yo + k.b / 8) / 5) * 5), t = 2 * (k.b + 20 * k.inc - valor) / 20; return { valor, tope: Math.max(2, t > 20 ? Math.round(t / 5) * 5 : Math.round(t)), tu: Math.round(a.yo), rival: Math.round(a.rival), b: k.b, inc: k.inc };
 }
 // Posiciones de apertura a las que llegas varias veces y en las que repites una jugada floja.
-export function habitos(fs, { minimo = 3, umbral = 5 } = {}) {
+export function habitos(fs, { minimo = 3, umbral = 5, tope = 24 } = {}) {
   const m = new Map();
-  for (const f of fs) f.ph?.forEach((h, k) => { const i = 2 * k + (f.c === 'w' ? 0 : 1); if (i < 2) return; const s = f.m.split(' ')[i], q = f.c + h + s, o = m.get(q) ?? { h, i, san: s, c: f.c, l: [], p: [] }; o.l.push(f); o.p.push(perdida(f, i)); m.set(q, o); });
+  for (const f of fs) if (f.ph?.length) { const js = f.m.split(' ', 24); f.ph.forEach((h, k) => { const i = 2 * k + (f.c === 'w' ? 0 : 1); if (i < 2) return; const s = js[i], q = f.c + h + s, o = m.get(q) ?? { h, i, san: s, c: f.c, l: [], p: [] }; o.l.push(f); o.p.push(perdida(f, i)); m.set(q, o); }); }
   const llega = {}; for (const o of m.values()) llega[o.c + o.h] = (llega[o.c + o.h] ?? 0) + o.l.length;
-  return [...m.values()].filter(o => o.l.length >= minimo && mediana(o.p) >= umbral).map(o => { const f = o.l[0], j = jugadasDe(f)[o.i];
-    return { id: 'h' + o.c + o.h + j.uci, c: o.c, i: o.i, san: o.san, uci: j.uci, fen: j.antes, despues: j.despues, camino: f.m.split(' ').slice(0, o.i), n: o.l.length, total: llega[o.c + o.h], puntos: 100 * media(o.l.map(x => x.r)), pierde: mediana(o.p), ultima: Math.max(...o.l.map(x => x.t)), partidas: o.l }; })
-    .sort((a, b) => b.n * b.pierde - a.n * a.pierde);
+  return [...m.values()].filter(o => o.l.length >= minimo && mediana(o.p) >= umbral).map(o => ({ ...o, q: o.l.length * mediana(o.p) })).sort((a, b) => b.q - a.q).slice(0, tope).map(o => { const f = o.l[0], j = jugadasDe(f)[o.i];
+    return { id: 'h' + o.c + o.h + j.uci, c: o.c, i: o.i, san: o.san, uci: j.uci, fen: j.antes, despues: j.despues, camino: f.m.split(' ').slice(0, o.i), n: o.l.length, total: llega[o.c + o.h], puntos: 100 * media(o.l.map(x => x.r)), pierde: mediana(o.p), ultima: Math.max(...o.l.map(x => x.t)), partidas: o.l }; });
+}
+
+// Cómo has ido cambiando: un punto por año, por trimestre o por mes, según lo largo que sea el historial. El ELO es el del ritmo que más juegas.
+export function evolucion(fs, analizadas) {
+  if (fs.length < 20) return null; const dias = (fs[0].t - fs.at(-1).t) / 864e5, paso = dias > 1100 ? 'año' : dias > 300 ? 'trimestre' : 'mes', g = new Map(), n = {}; fs.forEach(f => { if (f.ey) n[f.v] = (n[f.v] ?? 0) + 1; }); const ritmo = Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0];
+  const llave = t => { const d = new Date(t), a = d.getFullYear(), m = d.getMonth(); return paso === 'año' ? `${a}` : paso === 'trimestre' ? `${a}-${1 + Math.floor(m / 3)}` : `${a}-${String(m + 1).padStart(2, '0')}`; }, pon = (f, k) => { const q = llave(f.t); if (!g.has(q)) g.set(q, { k: q, todas: [], vistas: [] }); g.get(q)[k].push(f); };
+  fs.forEach(f => pon(f, 'todas')); analizadas.forEach(f => pon(f, 'vistas'));
+  const l = [...g.values()].sort((a, b) => a.k < b.k ? -1 : 1).map(x => { const e = x.todas.filter(f => f.v === ritmo && f.ey).map(f => f.ey), J = x.vistas.reduce((a, f) => a + mias(f), 0), er = x.vistas.flatMap(f => f.err.filter(q => q.mio)); return { k: x.k, partidas: x.todas.length, analizadas: x.vistas.length, elo: e.length >= 5 ? mediana(e) : null, por100: x.vistas.length >= 10 && J ? 100 * er.length / J : null, puntos: 100 * media(x.todas.map(f => f.r)) }; });
+  return l.length > 1 ? { paso, ritmo, l } : null;
+}
+// Qué tienen en común tus errores de una familia, frente al resto de tus errores: fase, tiempo gastado, pieza, motivo y ventaja. Solo lo que se sale de lo normal.
+const PZ = { p: 'un peón', n: 'el caballo', b: 'el alfil', r: 'la torre', q: 'la dama' }, FASE = { apertura: 'en la apertura', medio: 'en el medio juego', final: 'en el final' };
+export function retrato(lista, todos) {
+  if (lista.length < 8) return []; const o = [], pc = n => Math.round(100 * n), parte = (l, t) => l.filter(t).length / Math.max(1, l.length), cmp = (t, txt, min = .25) => { const a = parte(lista, t), b = parte(todos, t); if (a >= min && a - b >= .08) o.push([a - b + .1, txt(pc(a), pc(b))]); };
+  const [fa] = ['apertura', 'medio', 'final'].map(q => [q, parte(lista, x => x.e.f === q)]).sort((a, b) => b[1] - a[1])[0]; if (lista.some(x => x.fam !== 'final')) cmp(x => x.e.f === fa, (a, b) => `El ${a} % llegan ${FASE[fa]}; en el resto de tus errores, el ${b} %.`, .4);
+  const tm = lista.filter(x => x.e.gs != null); if (tm.length >= 8) { const g = mediana(tm.map(x => x.e.gs)), rap = parte(tm, x => x.e.gs <= 2 && x.e.rl >= 30), ap = parte(tm, x => x.e.rl < 15); if (rap >= .25) o.push([rap, `En el ${pc(rap)} % moviste en 2 segundos o menos con más de 30 en el reloj: ahí había tiempo para comprobarla.`]); if (ap >= .25) o.push([ap, `El ${pc(ap)} % llegan con menos de 15 segundos en el reloj.`]); if (rap < .25 && ap < .25 && g >= 5) o.push([.2, `No es por prisa: en la mitad de ellas pensaste ${Math.round(g)} segundos o más.`]); }
+  const pz = {}; lista.forEach(x => { if (x.e.p && x.e.p !== 'k') pz[x.e.p] = (pz[x.e.p] ?? 0) + 1; }); const con = Object.values(pz).reduce((a, b) => a + b, 0), [p, np] = Object.entries(pz).sort((a, b) => b[1] - a[1])[0] ?? []; if (con >= 10 && np / con >= .35) o.push([np / con - .1, `La pieza que más aparece es ${PZ[p]} (${pc(np / con)} %).`]);
+  const mo = {}; lista.forEach(x => { const m = x.e.id.split(': ')[1]; if (m) mo[m] = (mo[m] ?? 0) + 1; }); const ms = Object.entries(mo).sort((a, b) => b[1] - a[1]), N = { tenedor: 'el doble', clavada: 'la clavada', enfilada: 'la enfilada', encerrada: 'la pieza encerrada' }; if (ms.length && ms[0][1] >= 5) o.push([.35, `El motivo que más se repite es ${N[ms[0][0]]} (${ms[0][1]} veces)${ms[1] ? `, y después ${N[ms[1][0]]} (${ms[1][1]})` : ''}.`]);
+  cmp(x => x.e.a >= 65, (a, b) => `El ${a} % ocurren cuando ibas claramente mejor; en el resto de tus errores, el ${b} %.`, .3);
+  return o.sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]);
 }
