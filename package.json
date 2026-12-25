@@ -1,0 +1,28 @@
+{
+  "name": "maestro-ajedrez",
+  "version": "0.3.0",
+  "description": "Encuentra los errores que repites en tus partidas de ajedrez y habla de ellos con un entrenador apoyado en Stockfish.",
+  "scripts": {
+    "bibliotecas": "node construir.mjs",
+    "armar": "node armar.mjs"
+  },
+  "license": "GPL-3.0-or-later",
+  "dependencies": {
+    "chess-tactics": "^0.0.14",
+    "chess.js": "^1.4.0",
+    "cm-chessboard": "^8.15.8",
+    "stockfish": "^19.0.2"
+  },
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "esbuild": "^0.28.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lvanaclocha/maestro-ajedrez.git"
+  },
+  "homepage": "https://lvanaclocha.github.io/maestro-ajedrez/"
+}
