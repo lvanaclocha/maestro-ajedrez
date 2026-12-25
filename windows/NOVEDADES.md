@@ -1,4 +1,10 @@
-Primer programa de Maestro de Ajedrez para Windows 10 y 11.
+**Nuevo en la 1.3.1:** la ayuda explica quién encuentra tus errores (el motor y unas reglas, sin IA), para qué sirve conectar una IA y qué se le envía.
+
+Si ya tienes el programa, toca «Actualizar» en el aviso que sale en Hoy o en Ajustes. Tus datos se quedan como están.
+
+## Si es la primera vez
+
+Programa de Maestro de Ajedrez para Windows 10 y 11.
 
 **[Descargar Maestro-de-Ajedrez.exe](https://github.com/lvanaclocha/maestro-ajedrez/releases/latest/download/Maestro-de-Ajedrez.exe)** (90 MB). Ábrelo y se instala solo, sin permisos de administrador.
 

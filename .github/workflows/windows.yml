@@ -53,7 +53,8 @@ jobs:
       - name: Construir el instalador
         if: matrix.modo == 'publicado'
         run: |
-          cd windows; npx --yes @tauri-apps/cli@2.13.1 build 2>&1 | grep -v -E 'Compiling|Downloaded|Downloading crates'
+          # La caché puede traer el instalador de otra versión.
+          cd windows; rm -rf target/release/bundle; npx --yes @tauri-apps/cli@2.13.1 build 2>&1 | grep -v -E 'Compiling|Downloaded|Downloading crates'
           cp target/release/bundle/nsis/*-setup.exe ../entrega/Maestro-de-Ajedrez.exe; ls -l ../entrega
       - name: Instalarlo, usarlo y desinstalarlo
         if: matrix.modo == 'publicado'
@@ -63,6 +64,15 @@ jobs:
           MSYS_NO_PATHCONV=1 ./entrega/Maestro-de-Ajedrez.exe /S; DONDE="$(cygpath "$LOCALAPPDATA")/Maestro de Ajedrez"; ls -l "$DONDE" "$DONDE/motor" "$DONDE/licencias"
           node pruebas/windows-real.cjs publicado "$(cygpath -w "$DONDE/maestro-ajedrez.exe")"
           MSYS_NO_PATHCONV=1 "$DONDE/uninstall.exe" /S; sleep 6; test ! -e "$DONDE/maestro-ajedrez.exe"; ! reg query 'HKCU\Software\Classes\MaestroDeAjedrez.pgn' 2>/dev/null; echo desinstalado
+      # Quien ya lo tiene no puede perder nada al actualizar: se instala la última publicada, se usa y se pasa a esta.
+      - name: Pasar de la versión publicada a esta
+        if: matrix.modo == 'publicado'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          DONDE="$(cygpath "$LOCALAPPDATA")/Maestro de Ajedrez"; rm -rf "$(cygpath "$LOCALAPPDATA")/io.github.lvanaclocha.maestroajedrez"
+          gh release download -p '*.exe' -D publicada; MSYS_NO_PATHCONV=1 ./publicada/Maestro-de-Ajedrez.exe /S
+          node pruebas/windows-real.cjs salto "$(cygpath -w "$DONDE/maestro-ajedrez.exe")" "$(node -p "require('./windows/tauri.conf.json').version")" "$(cygpath -w "$PWD/entrega/Maestro-de-Ajedrez.exe")"
       - name: Probar la conexión con ChatGPT, los enlaces y las copias
         if: matrix.modo == 'prueba'
         env:
@@ -109,3 +119,26 @@ jobs:
         run: |
           V="v$(node -p "require('./windows/tauri.conf.json').version")"; if gh release view "$V" > /dev/null 2>&1; then echo "$V ya está publicada"; exit 0; fi
           gh release create "$V" entrega/Maestro-de-Ajedrez.exe --target "$GITHUB_SHA" --title "Maestro de Ajedrez ${V#v} para Windows" --notes-file windows/NOVEDADES.md
+  # Lo mismo que hará quien tenga la versión anterior: tocar «Actualizar» y seguir con sus partidas.
+  boton:
+    name: actualizar con el botón
+    needs: [programa, publicar]
+    if: ${{ !cancelled() && needs.programa.result == 'success' && needs.publicar.result != 'failure' }}
+    runs-on: windows-latest
+    continue-on-error: ${{ github.ref != 'refs/heads/main' }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save --no-audit --no-fund playwright@1 | tail -1
+          V=($(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.draft | not) | .tag_name')); VIEJA="${V[1]:-${V[0]}}"; echo "de $VIEJA a ${V[0]}"
+          gh release download "$VIEJA" -p '*.exe' -D publicada; MSYS_NO_PATHCONV=1 ./publicada/Maestro-de-Ajedrez.exe /S
+          node pruebas/windows-real.cjs salto "$(cygpath -w "$LOCALAPPDATA/Maestro de Ajedrez/maestro-ajedrez.exe")" "${V[0]#v}"
