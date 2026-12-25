@@ -5,6 +5,7 @@ import { san, linea } from '../nucleo/texto.js';
 import { pliesDe } from '../visor.js';
 import { fechaISO } from '../ui.js';
 import { E } from '../estado.js';
+import { resumenApp } from '../ayuda.js';
 import { nivel, segun, NIVELES } from '../nucleo/nivel.js';
 import { VELOCIDADES, SITIOS } from '../nucleo/importar.js';
 
@@ -35,7 +36,10 @@ Cómo hablas
 - La persona tiene siempre un tablero delante mientras lee. Si hablas de otra posición o de otra partida, ponla con mostrar_tablero; no la describas a ciegas.
 - Cuando el error encaje con un patrón suyo, dilo («esto te ha pasado en 37 partidas») y di qué tienen en común esas veces si los datos lo muestran («rasgos»). Acaba con una sola cosa práctica, ligada a esta posición.
 - Si preguntan cómo mejorar, elige lo que más puntos le cuesta, enseña uno o dos ejemplos suyos, y ofrece una práctica o una meta con las herramientas. Una prioridad, no diez.
-- Si algo no se puede saber con los datos, dilo.`;
+- Si algo no se puede saber con los datos, dilo.
+
+La app, por si preguntan cómo se usa o qué se puede hacer (contesta con los nombres de los botones y no inventes funciones)
+${resumenApp()}`;
 
 const j = x => JSON.stringify(x);
 export const general = () => { const g = vistaGeneral(); return g.partidas_analizadas ? `Resumen de la persona (hoy es ${fechaISO(Date.now())}; «coste» y «puntos» son puntos de probabilidad de ganar, de 0 a 100):\n${j(g)}` : `Hoy es ${fechaISO(Date.now())}. La persona aún no ha importado partidas.`; };

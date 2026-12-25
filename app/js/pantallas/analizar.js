@@ -12,6 +12,7 @@ import { analizaFicha } from '../cola.js';
 import { filaPartida } from './comun.js';
 import { nombreRes } from '../ia/herramientas.js';
 import { panelImportar } from './importar.js';
+import { abreAyuda } from './ayuda.js';
 const INICIAL = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const caros = l => erroresDe(l).filter(x => x.e.mv).sort((a, b) => b.coste - a.coste);
 let S = null; // qué se estaba analizando: sobrevive mientras la app siga abierta
@@ -75,7 +76,7 @@ export function analizar(host, [id, ply]) {
   const todo = h('div.analiza', banco, dial); cambia(host, todo);
   // Con el teclado del móvil abierto, el tablero se encoge pero sigue a la vista.
   const vv = window.visualViewport, tecla = () => { const si = movil && vv.height < innerHeight * .78 && document.activeElement?.id === 'pregunta'; todo.classList.toggle('teclea', si); todo.style.setProperty('--vh', `${vv.height}px`); todo.style.setProperty('--vt', `${vv.offsetTop}px`); if (si) charla?.alUltimo(); }; vv?.addEventListener('resize', tecla); vv?.addEventListener('scroll', tecla);
-  banco.append(h('div.cabeza', titulo, pasa));
+  banco.append(h('div.cabeza', titulo, pasa, h('button.ico.ayu', { type: 'button', 'aria-label': 'Ayuda', title: 'Ayuda', onclick: () => abreAyuda('analizar') }, icono('ayuda'))));
   visor = new Visor(banco, { blancasAbajo: S.f ? S.f.c === 'w' : S.yo === 'w', alCambiar: v => cambio(v), adorno: v => { if (v.v) return {}; const e = S.f?.err.find(x => x.i === v.n - 1); return e ? { flechas: [{ u: e.mv.split(' ')[0], t: 'bien' }] } : {}; } });
   visor.vuelve.querySelector('span').textContent = 'Volver'; visor.vuelve.title = 'Volver a la partida'; visor.caja.querySelector('.mandos').after(h('div.extra', sigue, visor.vuelve)); if (!movil) banco.append(tarj);
   if (!movil) dial.append(barraCh); dial.append(zona);

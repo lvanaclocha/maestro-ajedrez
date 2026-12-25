@@ -1,28 +1,51 @@
 # Maestro de Ajedrez
 
-Encuentra los errores que repites en tus partidas, los ordena por lo que te cuestan y te los explica en español. Puedes hablar con un entrenador que consulta Stockfish y tus partidas antes de contestar.
+**Descubre qué errores repites en tus partidas de ajedrez y aprende a dejar de cometerlos.**
 
-**Usarla:** <https://lvanaclocha.github.io/maestro-ajedrez/>
+Importa tu historial de Lichess, de Chess.com o de un fichero PGN, lo analiza con Stockfish en tu propio aparato y te dice, en español y para tu nivel, qué te está costando más partidas, por qué y qué había que jugar.
 
-Es gratis, no pide registro y no tiene servidor propio: el análisis se hace en tu aparato y tus datos se quedan en él.
+### [Abrir la app](https://lvanaclocha.github.io/maestro-ajedrez/)
+
+Funciona en el navegador y se puede instalar en iPhone, iPad, Android y Windows. Es gratis y no pide registro.
+
+![Pantalla Hoy: el error que más se repite, con la jugada hecha en rojo y la buena en azul](docs/hoy.png)
+
+## Para qué sirve
+
+Repasar una partida con un motor te dice dónde fallaste ese día. Lo difícil es ver lo que se repite: que siempre se te escapa el mismo tipo de golpe, que llegas sin tiempo a la jugada 20 o que en cierta apertura haces cada vez la misma jugada floja.
+
+Maestro de Ajedrez mira todas tus partidas juntas y responde a tres preguntas:
+
+- **¿Qué hago mal una y otra vez?** Agrupa tus errores por tipo y los ordena por lo que te cuestan.
+- **¿Por qué era mala esa jugada?** Te lo explica con palabras, delante del tablero, con el castigo y la jugada correcta.
+- **¿Cómo dejo de hacerlo?** Te prepara ejercicios con tus propias posiciones y comprueba si el error va a menos.
+
+No es un rival más ni un curso de aperturas. Es para quien ya juega y quiere mejorar con sus propias partidas, sea cual sea su nivel: los comentarios se ajustan a tu ELO.
+
+## Qué puedes hacer
+
+| Sección | Para qué |
+| --- | --- |
+| **Hoy** | Ver el error que más se repite en tus últimas partidas, si va a más o a menos, y tus metas. |
+| **Partidas** | Traer tu historial y repasar cada partida: curva, relojes y tus errores del más caro al más barato. |
+| **Patrones** | Entender qué tienen en común tus errores, cómo evolucionas, cómo usas el reloj y en qué aperturas repites una jugada floja. |
+| **Entrenar** | Repetir tus errores con repaso espaciado, decidir deprisa si una jugada es segura, corregir tus aperturas y rematar ventajas que se te escaparon. |
+| **Jugar** | Jugar contra la máquina, con diez niveles, reloj, pistas y aviso cuando te equivocas. |
+| **Analizar** | Conversar con un entrenador con el tablero siempre a la vista. Las jugadas que cita se tocan y se ven en el tablero. |
+
+![Pantalla Analizar: el tablero con el error y, al lado, la conversación con el entrenador](docs/analizar.png)
+
+![Pantalla Patrones: los errores ordenados por lo que cuestan](docs/patrones.png)
+
+Las imágenes son de partidas de muestra, no de una persona real.
 
 ## Empezar
 
-1. Abre la dirección y elige de dónde vienen tus partidas: **Lichess**, **Chess.com** o un **fichero PGN** de cualquier otro sitio. No hace falta contraseña, porque solo se leen partidas públicas.
-2. Por defecto se trae **todo tu historial**. Entran al momento con su resultado, relojes y apertura, y Stockfish las va analizando de la más reciente a la más antigua mientras tengas la app abierta: unos segundos por partida. Puedes usarla desde el principio, y si la cierras sigue donde iba.
-3. Para instalarla: en iPhone y iPad, *Compartir → Añadir a pantalla de inicio* desde Safari; en Android y Windows, *Instalar aplicación* desde el menú de Chrome o Edge.
+1. Abre [la app](https://lvanaclocha.github.io/maestro-ajedrez/) y escribe tu usuario de **Lichess** o de **Chess.com**, o elige un **fichero PGN**. No hace falta contraseña, porque solo se leen partidas públicas.
+2. Por defecto se trae **todo tu historial**. Stockfish lo analiza de la partida más reciente a la más antigua mientras tengas la app abierta: unos segundos por partida. Puedes usarla desde el principio, y si la cierras sigue donde iba.
+3. Para instalarla: en iPhone y iPad, *Compartir → Añadir a pantalla de inicio* desde Safari; en Android y Windows, *Instalar aplicación* desde Chrome o Edge.
 
-## Qué hace
-
-- **Hoy:** el error que más se repite en tus últimas partidas, comparado con las anteriores, y tus metas.
-- **Partidas:** todo el historial, la última, las últimas que quieras o solo las nuevas. Puedes tener cuenta en los dos sitios a la vez.
-- **Partida:** curva, relojes, tus errores del más caro al más barato, el castigo y la jugada buena.
-- **Patrones:** errores por familia y qué tienen en común, tu evolución, seis capacidades frente a tus rivales, reloj y aperturas donde repites una jugada floja.
-- **Entrenar:** repite tus errores con repaso espaciado, «¿Segura o no?», tus aperturas y rematar ventajas.
-- **Jugar:** diez niveles, reloj, pistas y aviso cuando te equivocas. Al acabar, se analiza.
-- **Analizar:** el tablero siempre a la vista y, al lado, la conversación: por qué es mala una jugada, qué plan había, qué errores repites. Las jugadas que cita la respuesta se tocan y se ven en el tablero.
-
-Los comentarios se escriben para tu nivel, que sale de tu ELO. En Ajustes se puede cambiar.
+Dentro de la app, el botón **?** de arriba explica la pantalla en la que estás y abre la guía completa.
 
 ## La IA es opcional
 
@@ -54,7 +77,7 @@ python3 -m http.server 8202 -d dist/web
 
 - `app/js/nucleo/`: importación, análisis, clasificación de errores, estadísticas y textos. Funciona igual en Node y en el navegador.
 - `app/js/ia/`: herramientas de la IA, instrucciones, respuestas sin IA y comprobación de las jugadas citadas.
-- `app/js/pantallas/`: una por sección. `app/js/visor.js` es el tablero con mandos.
+- `app/js/pantallas/`: una por sección. `app/js/visor.js` es el tablero con mandos y `app/js/ayuda.js`, los textos de la ayuda.
 - `app/lib/`: bibliotecas. Solo se regeneran al actualizarlas, con `npm install` y `node construir.mjs`.
 - `web/`: lo que solo necesita la versión instalable.
 - `pruebas/`: recorridos en un navegador real, con Playwright. Usan partidas históricas y respuestas imitadas de los sitios y de las IA, así que no gastan nada.
@@ -62,7 +85,7 @@ python3 -m http.server 8202 -d dist/web
 
 `node armar.mjs USUARIO` prepara además `dist/claude`, una página privada para Claude con partidas ya analizadas. Esas partidas salen de `bajar.mjs`, `historial.mjs` (las analiza con Stockfish nativo) y `libro.mjs` (comprueba las aperturas que repites). Se guardan en `datos/` y no entran en el repositorio.
 
-Un error cuenta cuando una jugada pierde 10 puntos o más de probabilidad de ganar; grave, 20 o más.
+Un error cuenta cuando una jugada pierde 10 puntos o más de probabilidad de ganar; grave, 20 o más. El primer análisis es rápido, para poder mirar miles de partidas: comparado con otro diez veces más largo, encuentra unos cinco de cada seis errores. Al abrir una posición, el motor la mira mucho más a fondo.
 
 ## Licencia
 
