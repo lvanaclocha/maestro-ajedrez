@@ -9,7 +9,8 @@ permissions:
   contents: write
 concurrency:
   group: windows-${{ github.ref }}
-  cancel-in-progress: true
+  # Cada construcción espera a la anterior: cancelarla manda correos y podría cortar una publicación a medias.
+  cancel-in-progress: false
 jobs:
   # Dos a la vez: «publicado» es el instalador tal como se descarga; «prueba» lleva los ganchos para imitar a OpenAI, al navegador y al cuadro de guardar.
   programa:
