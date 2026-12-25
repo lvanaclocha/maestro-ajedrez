@@ -1,4 +1,4 @@
-**Nuevo en la 1.3.2:** arreglada la conexión con tu plan de ChatGPT. Antes, un clic en el programa mientras aceptabas en el navegador la cancelaba sin decir nada. Ahora solo se cancela con el botón, el programa vuelve a primer plano al terminar y, si algo falla, explica qué ha pasado y qué puedes hacer.
+**Nuevo en la 1.3.3:** si OpenAI no deja usar el plan de tu cuenta de ChatGPT, el programa ahora te dice por qué (hace falta Plus o Pro, en una cuenta personal) y te deja entrar con otra cuenta. Además, si OpenAI pide confirmar la conexión dos veces, sigue sola en el navegador.
 
 Si ya tienes el programa, toca «Actualizar» en el aviso que sale en Hoy o en Ajustes. Tus datos se quedan como están.
 

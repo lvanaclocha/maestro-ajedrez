@@ -1,7 +1,7 @@
 // Usar el plan de ChatGPT de la persona, como permite OpenAI a los programas abiertos que corren en su ordenador:
 // https://developers.openai.com/siwc/token-sharing-open-source
 // Las credenciales no llegan nunca a la ventana: se guardan aquí, cifradas por Windows para este usuario, y las peticiones salen de aquí.
-use crate::vuelta::{Espera, abre, azar, escucha, espera, llega, reto};
+use crate::vuelta::{Espera, Vuelta, abre, azar, dice, escucha, espera, reto};
 use futures_util::StreamExt;
 use jsonwebtoken::{Algorithm, DecodingKey, Validation, decode, decode_header, jwk::Jwk};
 use serde::{Deserialize, Serialize};
@@ -55,7 +55,8 @@ struct Dicho { sub: String, email: Option<String>, nonce: Option<String> }
 async fn canjea(q: &[(&str, &str)]) -> Result<Fichas, String> {
     let r = red().post(format!("{}/api/accounts/oauth/token", emisor())).form(q).timeout(Duration::from_secs(30)).send().await.map_err(|_| "red".to_string())?;
     if r.status().is_success() { return r.json().await.map_err(|_| "respuesta".into()); }
-    let s = r.status(); let v: Value = r.json().await.unwrap_or_default(); Err(if s.is_server_error() { "red".into() } else { v["error"].as_str().or(v["error"]["code"].as_str()).unwrap_or("rechazado").to_string() })
+    let s = r.status(); let v: Value = r.json().await.unwrap_or_default(); if s.is_server_error() { return Err("red".into()); }
+    let c = v["error"].as_str().or(v["error"]["code"].as_str()).unwrap_or("rechazado"); Err(match v["error_description"].as_str().or(v["error"]["message"].as_str()) { Some(d) => format!("{c}: {}", d.chars().take(160).collect::<String>()), None => c.to_string() })
 }
 // Comprueba que el documento de identidad lo firma OpenAI, es para esta app y responde a esta petición.
 async fn comprueba(id: &str, client: &str, nonce: &str) -> Result<Dicho, String> {
@@ -71,22 +72,35 @@ async fn comprueba(id: &str, client: &str, nonce: &str) -> Result<Dicho, String>
 pub async fn chatgpt_estado(app: AppHandle, plan: State<'_, Plan>) -> Result<Option<Estado>, String> { let _turno = plan.renueva.lock().await; Ok(lee(&app).as_ref().map(Estado::from).filter(|e| e.activo)) }
 #[tauri::command]
 pub async fn chatgpt_entra(app: AppHandle, e: State<'_, Espera>, nueva: bool) -> Result<Estado, String> {
-    e.0.notify_waiters(); let corta = e.0.clone(); let vieja = lee(&app).filter(|c| !nueva && !c.client_id.is_empty()); let host = equipo(&app)?;
-    let (l, puerto) = escucha().await?; let vuelta = format!("http://127.0.0.1:{puerto}/auth/callback"); let (verifica, estado, nonce) = (azar(), azar(), azar()); let cc = reto(&verifica);
-    let mut q: Vec<(&str, &str)> = vec![("response_type", "code"), ("redirect_uri", &vuelta), ("scope", "openid profile email offline_access resource.invoke chatgpt.tokens.use.direct"), ("resource", API), ("state", &estado), ("nonce", &nonce), ("code_challenge_method", "S256"), ("code_challenge", &cc), ("ext_agent_host_id", &host)];
-    match &vieja { Some(c) => { q.push(("client_id", &c.client_id)); if !c.id_token.is_empty() { q.push(("id_token_hint", &c.id_token)); } } None => q.extend([("client_id", "dynamic_agent_client"), ("agent_name_hint", "Maestro de Ajedrez")]) }
-    // OpenAI solo pregunta la primera vez. Si entonces no se permitió usar el plan, hay que pedirle que lo pregunte de nuevo.
-    if vieja.as_ref().is_some_and(|c| !c.sub.is_empty() && !c.con_plan()) { q.push(("prompt", "consent")); }
-    abre(&app, url::Url::parse_with_params(&format!("{}/api/accounts/authorize", emisor()), &q).unwrap().as_str())?;
-    let v = espera(l, "/auth/callback", &estado, corta).await?; llega(&app);
+    e.0.notify_waiters(); let corta = e.0.clone(); let mut vieja = lee(&app).filter(|c| !nueva && !c.client_id.is_empty()); let alta = vieja.is_none(); let host = equipo(&app)?;
+    let (l, puerto) = escucha().await?; let vuelta = format!("http://127.0.0.1:{puerto}/auth/callback"); let mut navegador: Option<Vuelta> = None;
+    loop {
+        let (verifica, estado, nonce) = (azar(), azar(), azar()); let cc = reto(&verifica);
+        let mut q: Vec<(&str, &str)> = vec![("response_type", "code"), ("redirect_uri", &vuelta), ("scope", "openid profile email offline_access resource.invoke chatgpt.tokens.use.direct"), ("resource", API), ("state", &estado), ("nonce", &nonce), ("code_challenge_method", "S256"), ("code_challenge", &cc), ("ext_agent_host_id", &host)];
+        match &vieja { Some(c) => { q.push(("client_id", &c.client_id)); if !c.id_token.is_empty() { q.push(("id_token_hint", &c.id_token)); } } None => q.extend([("client_id", "dynamic_agent_client"), ("agent_name_hint", "Maestro de Ajedrez")]) }
+        // OpenAI solo pregunta la primera vez. Si entonces no se permitió usar el plan, hay que pedirle que lo pregunte de nuevo.
+        if vieja.as_ref().is_some_and(|c| !c.sub.is_empty() && !c.con_plan()) { q.push(("prompt", "consent")); }
+        let ida = url::Url::parse_with_params(&format!("{}/api/accounts/authorize", emisor()), &q).unwrap(); let segunda = navegador.is_some();
+        match navegador.take() { Some(n) => { dice(&app, "otra"); n.sigue(ida.as_str()).await } None => abre(&app, ida.as_str())? }
+        let v = espera(&l, "/auth/callback", &estado, &corta).await?; dice(&app, "fin");
+        match entra(&app, &v.q, &vieja, &verifica, &nonce, &vuelta).await {
+            // Al darse de alta, OpenAI puede rechazar el primer código. Lo que pide entonces es volver a entrar una vez con la ficha de cliente que acaba de dar: https://developers.openai.com/siwc/token-sharing-open-source/sign-in
+            // Si el problema es el plan de la cuenta, en esa segunda vuelta lo explica su propia página.
+            Err(e) if e.starts_with("invalid_grant") && alta && !segunda => { vieja = lee(&app); navegador = Some(v); }
+            r => { v.acaba(r.is_ok()).await; crate::muestra(&app); let sin_plan = vieja.as_ref().is_some_and(|c| c.sub.is_empty()); return r.map_err(|e| if sin_plan && e == "rechazado" { "cuenta".into() } else { e }); }
+        }
+    }
+}
+// Cambia el código de la vuelta por las fichas, comprueba de quién son y las guarda.
+async fn entra(app: &AppHandle, v: &HashMap<String, String>, vieja: &Option<Cuenta>, verifica: &str, nonce: &str, vuelta: &str) -> Result<Estado, String> {
     let code = v.get("code").ok_or_else(|| match v.get("error").map(String::as_str) { None | Some("access_denied") => "rechazado".to_string(), Some(x) => format!("OpenAI: {x}") })?;
-    let client = match (&vieja, v.get("client_id")) { (Some(c), Some(n)) if &c.client_id != n => return Err("otra cuenta".into()), (Some(c), _) => c.client_id.clone(), (None, Some(n)) if n != "dynamic_agent_client" => n.clone(), _ => return Err("registro incompleto".into()) };
+    let client = match (vieja, v.get("client_id")) { (Some(c), Some(n)) if &c.client_id != n => return Err("otra cuenta".into()), (Some(c), _) => c.client_id.clone(), (None, Some(n)) if n != "dynamic_agent_client" => n.clone(), _ => return Err("registro incompleto".into()) };
     // La ficha de cliente se guarda ya: si algo falla después, el siguiente intento la reutiliza en vez de darse de alta otra vez.
-    if vieja.is_none() { guarda(&app, &Cuenta { client_id: client.clone(), ..Default::default() })?; }
-    let f = canjea(&[("grant_type", "authorization_code"), ("client_id", &client), ("code", code), ("code_verifier", &verifica), ("redirect_uri", &vuelta), ("resource", API)]).await?;
-    let id_token = f.id_token.ok_or("identidad: falta")?; let d = comprueba(&id_token, &client, &nonce).await?; if vieja.as_ref().is_some_and(|c| !c.sub.is_empty() && c.sub != d.sub) { return Err("otra cuenta".into()); }
+    if vieja.is_none() { guarda(app, &Cuenta { client_id: client.clone(), ..Default::default() })?; }
+    let f = canjea(&[("grant_type", "authorization_code"), ("client_id", &client), ("code", code), ("code_verifier", verifica), ("redirect_uri", vuelta), ("resource", API)]).await?;
+    let id_token = f.id_token.ok_or("identidad: falta")?; let d = comprueba(&id_token, &client, nonce).await?; if vieja.as_ref().is_some_and(|c| !c.sub.is_empty() && c.sub != d.sub) { return Err("otra cuenta".into()); }
     let permisos = f.scope.or_else(|| v.get("scope").cloned()).unwrap_or_default();
-    let c = Cuenta { correo: d.email.unwrap_or_default(), sub: d.sub, client_id: client, id_token, access_token: f.access_token.unwrap_or_default(), refresh_token: f.refresh_token.unwrap_or_default(), caduca: ahora() + f.expires_in.unwrap_or(0), permisos }; guarda(&app, &c)?;
+    let c = Cuenta { correo: d.email.unwrap_or_default(), sub: d.sub, client_id: client, id_token, access_token: f.access_token.unwrap_or_default(), refresh_token: f.refresh_token.unwrap_or_default(), caduca: ahora() + f.expires_in.unwrap_or(0), permisos }; guarda(app, &c)?;
     let e = Estado::from(&c); if e.activo { Ok(e) } else { Err("sin permiso".into()) }
 }
 // Devuelve una ficha de acceso en vigor. Las renovaciones van de una en una, porque cada una cambia la siguiente.

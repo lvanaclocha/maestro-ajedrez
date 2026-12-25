@@ -53,7 +53,7 @@ Dentro de la app, el botón **?** de arriba explica la pantalla en la que estás
 
 - **Stockfish 19 completo**, hecho para tu procesador, y tantos a la vez como dé tu ordenador.
 - **Tus partidas nuevas entran solas.** Mira cada pocos minutos si has jugado, las analiza y te avisa si repites un error. Si quieres, sigue en marcha junto al reloj al cerrar la ventana.
-- **Tu plan de ChatGPT, con un botón.** Las preguntas gastan de tu plan, sin claves ni pagos aparte.
+- **Tu plan de ChatGPT (Plus o Pro), con un botón.** Las preguntas gastan de tu plan, sin claves ni pagos aparte.
 - **Ficheros `.pgn`** con doble clic, copias donde tú digas y actualizaciones con un clic.
 
 La primera vez Windows puede avisar de que no reconoce el programa, porque no está firmado con un certificado de pago: toca «Más información» y «Ejecutar de todas formas». El instalador lo construye y lo prueba GitHub a partir de este código, a la vista de todos, en [Actions](https://github.com/lvanaclocha/maestro-ajedrez/actions/workflows/windows.yml).
@@ -70,7 +70,7 @@ Para llevar allí lo que tengas en la web, guarda una copia en Ajustes y recupé
 
 Sin IA, la app contesta con frases preparadas a partir del motor y de tus datos. Para conversar libremente hay varios caminos:
 
-- **Tu plan de ChatGPT, con un botón**, en el programa de Windows. OpenAI [lo permite](https://developers.openai.com/siwc/token-sharing-open-source) a los programas abiertos que se ejecutan en tu ordenador.
+- **Tu plan de ChatGPT (Plus o Pro), con un botón**, en el programa de Windows. OpenAI [lo permite](https://developers.openai.com/siwc/token-sharing-open-source) a los programas abiertos que se ejecutan en tu ordenador.
 - **Tu suscripción de ChatGPT, Claude o Gemini, llevando la pregunta.** Una web no puede conectarse a ellas, y Anthropic [no lo permite](https://code.claude.com/docs/en/legal-and-compliance) tampoco a otros programas. Lo que sí hace «Usar mi suscripción» es preparar la pregunta con la posición, el análisis de Stockfish y tus patrones: la copias, la pegas en tu chat y traes la respuesta, que se ve en el tablero y se comprueba con el motor.
 - **OpenRouter, con un botón.** Hay modelos gratis con un tope diario y, con saldo, Claude, GPT y Gemini.
 - **Una clave** de la API de Claude, OpenAI, Gemini u OpenRouter. Se paga por uso, aparte de cualquier suscripción; Gemini tiene una parte gratis.
